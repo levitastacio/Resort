@@ -22,6 +22,7 @@ Barra de abajo (5 botones): **Hoy · Votar · Feed (centro) · Retos · Impostor
 - Máximo **10 publicaciones** por persona en los 3 días y **15 historias** por persona por día (aparte de las publicaciones).
 - Quien llega a 10 puede borrar una para subir otra. Al borrar elige: quitarla del todo, o quitarla del feed pero dejarla en el álbum final. Solo el dueño borra lo suyo; Levit puede borrar cualquier cosa.
 - Se puede dar me gusta y comentar publicaciones e historias.
+- Las votaciones que alguien proponga (y sus resultados) también salen en el Feed, y avisan a todos.
 - Cada foto lleva la actividad del programa ("Piscina", "Cena").
 - Al terminar el viaje, el Feed pasa a modo álbum y todos pueden ver y descargar todo (lo que cada dueño dejó visible).
 **Acceso:** código del grupo + enlace personal con llave por persona (da acceso e identidad).

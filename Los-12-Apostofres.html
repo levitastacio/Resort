@@ -247,6 +247,7 @@ ul.plain{list-style:none;margin:0;padding:0}
 .ring.un{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent)}
 .ring.seen{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--line)}
 .ring.add .plus{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:18px;line-height:1;border:2px solid var(--bg)}
+.votef .card{box-shadow:none;background:var(--bg)}
 .post{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;padding-bottom:12px}
 .ph{display:flex;align-items:center;gap:10px;padding:12px 14px}
 .pimg{position:relative;background:var(--surface2);aspect-ratio:4/5;overflow:hidden}
@@ -1356,11 +1357,15 @@ function renderFeed(){
   renderNotifBadge();
   if(feedMode==='album'){renderAlbum();return}
   renderStories();
-  const list=activePosts().sort((a,b)=>b.at-a.at);
+  const list=activePosts().map(p=>({t:p.at||0,k:'post',p})).concat(state.props.map(p=>({t:p.status==='cerrada'?(p.closedAt||p.at||0):(p.at||0),k:'vote',p}))).sort((a,b)=>b.t-a.t);
   const q=$('#feed-quota');
   q.textContent=state.me?'Publicaciones: '+myPosts().length+' de '+LIM_POST+' · Historias de hoy: '+myStoriesToday()+' de '+LIM_STORY:'Dinos quién eres para publicar.';
-  $('#feed-list').innerHTML=list.length?list.map(postCard).join(''):'<div class="empty">Todavía no hay publicaciones. Toca "Tomar una foto" y sube la primera.</div>';
+  $('#feed-list').innerHTML=list.length?list.map(x=>x.k==='post'?postCard(x.p):voteCard(x.p)).join(''):'<div class="empty">Todavía no hay nada. Toca "Tomar una foto" o propongan una votación.</div>';
   hydrate($('#feed-list'));
+}
+function voteCard(p){
+  const open=p.status!=='cerrada';
+  return '<div class="post votef"><header class="ph">'+av(p.by)+'<div class="grow"><b>'+esc(nm(p.by))+'</b><div class="small muted">'+(open?'propuso una votación':'cerró una votación')+' · '+esc(ago(open?(p.at||0):(p.closedAt||p.at||0)))+'</div></div><button class="btn sm ghost" data-tab="votar">Abrir</button></header><div style="padding:0 12px 4px">'+(open?propCard(p):decCard(p))+'</div></div>';
 }
 function postCard(p){
   const L=likesOf(p.id),C=comsOf(p.id),top=C.filter(c=>!c.parent);const mine=L.some(l=>l.who===state.me);
@@ -1553,7 +1558,7 @@ function notifList(){
   if(!state.me)return [];const me=state.me;const out=[];const mineIds=new Set(state.posts.filter(p=>p.who===me).map(p=>p.id));const myComs=new Set(state.coms.filter(c=>c.who===me).map(c=>c.id));
   state.likes.forEach(l=>{if(l.who===me)return;if(mineIds.has(l.target))out.push({at:l.at,t:nm(l.who)+' le dio me gusta a tu '+(state.posts.find(p=>p.id===l.target).kind==='story'?'historia':'foto'),k:'like'});else if(myComs.has(l.target))out.push({at:l.at,t:nm(l.who)+' le dio me gusta a tu comentario',k:'like'})});
   state.coms.forEach(c=>{if(c.who===me)return;if(mineIds.has(c.target))out.push({at:c.at,t:nm(c.who)+' comentó: '+c.text,k:'com'});else if(c.parent&&myComs.has(c.parent))out.push({at:c.at,t:nm(c.who)+' te respondió: '+c.text,k:'com'})});
-  state.props.filter(p=>p.status!=='cerrada'&&!p.hold&&!votesFor(p.id).some(v=>v.who===me)).forEach(p=>out.push({at:p.at||0,t:'Falta tu voto: '+p.q,k:'voto'}));
+  state.props.filter(p=>p.status!=='cerrada'&&!p.hold&&!votesFor(p.id).some(v=>v.who===me)).forEach(p=>out.push({at:p.at||0,t:(p.by!==me?nm(p.by)+' propuso una votación: ':'Falta tu voto: ')+p.q,k:'voto'}));
   state.retos.filter(r=>r.who===me&&r.status==='pendiente').forEach(r=>out.push({at:r.at||0,t:'Reto para ti: '+r.reto,k:'reto'}));
   activeStories().filter(s=>s.who!==me&&!seenGet()[s.id]).forEach(s=>out.push({at:s.at,t:nm(s.who)+' subió una historia',k:'story'}));
   return out.sort((a,b)=>b.at-a.at).slice(0,40);
@@ -1631,8 +1636,8 @@ function renderAllViews(){renderFeed();renderHoy();renderVotar();onRuletaSafe();
 function onRuletaSafe(){drawWheel();renderRuletaSide();if(!(state.ruleta&&state.ruleta.spin)&&!rot.spinning)showResult(state.ruleta&&state.ruleta.spin)}
 function subscribeAll(){
   subCol('agenda',a=>{state.agenda=a;renderHoy()});
-  subCol('propuestas',a=>{state.props=a;renderVotar()});
-  subCol('votos',a=>{state.votos=a;renderVotar()});
+  subCol('propuestas',a=>{state.props=a;renderVotar();renderFeed()});
+  subCol('votos',a=>{state.votos=a;renderVotar();renderFeed()});
   subCol('retoslog',a=>{state.retos=a;renderRetos()});
   subCol('multas',a=>{state.multas=a;renderRetos()});
   subCol('dias',a=>{state.dias=Object.fromEntries(a.map(d=>[d.id,d]));renderHoy()});
