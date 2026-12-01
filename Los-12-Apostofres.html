@@ -216,6 +216,15 @@ ul.plain{list-style:none;margin:0;padding:0}
 .ptable .pos{color:var(--good)}
 .ptable .neg{color:var(--bad)}
 
+
+/* Subnavegación de Votar y botón central */
+.seg{display:flex;background:var(--surface2);border-radius:999px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;min-height:40px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.nav button.center svg{width:50px;height:50px;padding:12px;margin-top:-22px;border-radius:50%;background:var(--accent);color:var(--on-accent);box-shadow:0 8px 18px rgba(0,71,153,.35)}
+.nav button.center{color:var(--accent);font-weight:700}
+.hold{background:var(--surface2);border-radius:14px;padding:10px 14px;font-size:14px}
+
 @media (max-width:420px){
   .now{grid-template-columns:1fr}
   .ti{grid-template-columns:82px 1fr auto;gap:8px}
@@ -249,7 +258,7 @@ ul.plain{list-style:none;margin:0;padding:0}
       <div class="label" id="day-label"></div>
       <button class="btn sm" data-act="day" data-d="1" aria-label="Día siguiente">›</button>
     </div>
-    <div class="chips" id="trip-chips"></div>
+    <div id="trip-chips"></div>
     <div class="small muted" id="trip-count" hidden></div>
     <div class="now" id="now"></div>
     <div class="card stack" id="reserva" hidden></div>
@@ -262,6 +271,7 @@ ul.plain{list-style:none;margin:0;padding:0}
       <div class="row">
         <button class="btn sm" data-act="ruleta-preset" data-p="¿Quién?" data-why="¿Quién dirige el devocional?">¿Quién dirige el devocional? Ruleta</button>
         <button class="btn sm" data-act="ruleta-preset" data-p="¿Quién?" data-why="¿Quién graba el vlog hoy?">¿Quién graba el vlog? Ruleta</button>
+        <button class="btn sm" data-act="prop-tpl" data-i="5">¿Hacemos devocional? Votar</button>
       </div>
     </div>
 
@@ -286,31 +296,43 @@ ul.plain{list-style:none;margin:0;padding:0}
 
   <!-- VOTAR -->
   <section class="view" id="v-votar" data-view="votar" hidden>
+    <div class="seg" aria-label="Votar"><button data-tab="votar">Votaciones</button><button data-tab="ruleta">Ruleta</button><button data-tab="decisiones">Decisiones</button></div>
     <div class="sec-h"><h2>Votaciones</h2><span class="sub">Lo que diga la mayoría, eso es</span></div>
     <div id="props-open" class="stack"></div>
 
     <form class="card stack" id="f-prop" autocomplete="off">
       <b>Proponer algo</b>
-      <div class="chips" id="tpls"></div>
+      <label class="fl">Plantilla<span id="tpls"></span></label>
       <label class="fl">La pregunta<input type="text" id="pr-q" maxlength="90" placeholder="¿Qué hacemos esta tarde?" required></label>
-      <div class="fl">Opciones
+      <div id="pr-hint" class="small muted" hidden></div>
+      <div class="fl">Opciones (elige una sugerencia o escribe otra)
         <div class="optrows" id="pr-opts"></div>
+        <datalist id="sug-opts"></datalist>
       </div>
       <div><button class="btn sm ghost" type="button" data-act="pr-add">+ Otra opción</button></div>
+      <label class="fl">Quién ve los votos
+        <select id="pr-vis"><option value="visible">Visible: todos ven quién votó por qué</option><option value="secreta">Secreta: solo se ven los conteos</option></select>
+      </label>
       <label class="fl" style="max-width:180px">Hora en el plan (opcional)<input type="time" id="pr-time"></label>
       <p class="small muted" style="margin:0">Se vota para el día que tengas abierto en Hoy: <b id="pr-day"></b></p>
       <div class="row"><button class="btn primary" type="submit">Lanzar votación</button><button class="btn" type="button" data-act="pr-ruleta">Decidir con la ruleta</button></div>
-      <p class="small muted" style="margin:0">Lo que la mayoría decide, todos lo hacen. Si no se puede votar, la ruleta decide.</p>
+      <p class="small muted" style="margin:0">Lo que la mayoría decide, todos lo hacen. Si no se puede votar, la ruleta decide. Las opciones que agregues quedan guardadas para todos.</p>
     </form>
 
-    <div class="stack">
-      <div class="sec-h"><h2>Ya decididas</h2></div>
-      <div id="props-closed" class="stack"></div>
-    </div>
+    <button class="card linkcard" data-tab="decisiones"><span>Decisiones tomadas<span class="small muted" style="display:block;font-weight:500">Todas las votaciones cerradas, con el ganador y los votos</span></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+  </section>
+
+  <!-- DECISIONES -->
+  <section class="view" id="v-decisiones" data-view="decisiones" hidden>
+    <div class="seg" aria-label="Votar"><button data-tab="votar">Votaciones</button><button data-tab="ruleta">Ruleta</button><button data-tab="decisiones">Decisiones</button></div>
+    <div class="sec-h"><h2>Decisiones tomadas</h2><span class="sub">Qué se decidió y con cuántos votos</span></div>
+    <div class="card stack"><b>Lo que la app va aprendiendo</b><div id="dec-learn"></div></div>
+    <div id="dec-list" class="stack"></div>
   </section>
 
   <!-- RULETA -->
   <section class="view" id="v-ruleta" data-view="ruleta" hidden>
+    <div class="seg" aria-label="Votar"><button data-tab="votar">Votaciones</button><button data-tab="ruleta">Ruleta</button><button data-tab="decisiones">Decisiones</button></div>
     <div class="sec-h"><h2>La Ruleta</h2><span class="sub" id="rl-preset"></span></div>
     <div class="card small muted">Para toda decisión que no se pueda votar: carguen las opciones y que la ruleta mande.</div>
     <div class="wheel-box">
@@ -324,7 +346,7 @@ ul.plain{list-style:none;margin:0;padding:0}
 
     <div class="stack">
       <div class="sec-h"><h2>Cargar opciones</h2></div>
-      <div class="chips" id="presets"></div>
+      <div id="presets"></div>
     </div>
 
     <div class="card stack">
@@ -340,6 +362,12 @@ ul.plain{list-style:none;margin:0;padding:0}
       <div class="sec-h"><h2>Lo que ha salido</h2></div>
       <div class="card"><ul class="plain hist" id="rl-hist"></ul></div>
     </div>
+  </section>
+
+  <!-- FEED -->
+  <section class="view" id="v-feed" data-view="feed" hidden>
+    <div class="sec-h"><h2>Feed</h2><span class="sub">Fotos, historias y recuerdos del viaje</span></div>
+    <div class="empty">Aquí van las historias y las publicaciones. Se está construyendo.</div>
   </section>
 
   <!-- RETOS -->
@@ -416,7 +444,7 @@ ul.plain{list-style:none;margin:0;padding:0}
       <div class="sec-h"><h2 style="font-size:20px">Los 8 principios</h2></div>
       <div class="card prin"><span class="n">1</span><div><b>Aprovechamiento económico</b><p>Usted pagó su habitación para disfrutar, no para pasarse el día durmiendo.</p></div></div>
       <div class="card prin"><span class="n">2</span><div><b>Puntualidad</b><p>El que no esté desayunando a las 8:00 a. m. será objeto de una chercha colectiva.</p></div></div>
-      <div class="card prin"><span class="n">3</span><div><b>Limitación pastoral</b><p>Jesús David dispone de exactamente 20 minutos para predicar. Sin prórroga ni derecho a réplica.</p><div class="row" style="margin-top:8px"><button class="btn sm primary" data-act="pred-timer">Iniciar 20 minutos</button><b id="pred-out" class="mono"></b></div></div></div>
+      <div class="card prin"><span class="n">3</span><div><b>Limitación pastoral</b><p>El devocional y la prédica son opcionales: se vota si se hacen, quién predica (o ruleta) y cuánto dura. El tiempo que se vote es el límite, sin prórroga ni derecho a réplica.</p><div class="row" style="margin-top:8px"><select id="pred-min" aria-label="Minutos" style="width:auto"><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option></select><button class="btn sm primary" data-act="pred-timer">Iniciar cronómetro</button><b id="pred-out" class="mono"></b></div></div></div>
       <div class="card prin"><span class="n">4</span><div><b>Principio democrático</b><p>La mayoría decide si se hace o no se hace. Lo que la mayoría decide, todos lo hacen, y quien no lo hace pierde puntos. Lo que no se pueda votar, lo decide la ruleta.</p></div></div>
       <div class="card prin"><span class="n">5</span><div><b>Sanción acuática</b><p>La amenaza de tirar agua es simbólica: no se moja a nadie por la fuerza ni se dañan pertenencias. Las penitencias se cumplen o se pagan con puntos.</p></div></div>
       <div class="card prin"><span class="n">6</span><div><b>Alimentación continua</b><p>Todo snack disponible debe ser debidamente aprovechado. Cada snack suma 1 punto, hasta 4 al día.</p></div></div>
@@ -442,11 +470,11 @@ ul.plain{list-style:none;margin:0;padding:0}
 
 <nav class="nav" aria-label="Secciones">
   <div class="in">
-    <button data-tab="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Hoy</button>
-    <button data-tab="votar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M8 9V6.5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1V9M9 13.5l2 2 4-4"/></svg>Votar</button>
-    <button data-tab="ruleta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 5v16M4 13h16M6.3 7.3l11.4 11.4M17.7 7.3 6.3 18.7"/><path d="M10 2h4l-2 3z" fill="currentColor"/></svg>Ruleta</button>
-    <button data-tab="retos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Retos</button>
-    <button data-tab="impostor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9c0-3 3.6-5 8-5s8 2 8 5v3c0 4.4-3.6 8-8 8s-8-3.6-8-8z"/><path d="M7.5 11.5c1-.8 2.4-.8 3.4 0M13.1 11.5c1-.8 2.4-.8 3.4 0M9.5 16c1.5.8 3.5.8 5 0"/></svg>Impostor</button>
+    <button data-tab="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Hoy</button>
+    <button data-tab="votar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Votar</button>
+    <button data-tab="feed" class="center" aria-label="Feed y cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5a2 2 0 0 1 2-2h1.6l1.2-1.8h6.4l1.2 1.8H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.6" r="3.2"/></svg>Feed</button>
+    <button data-tab="retos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.6 5.6 6 .7-4.4 4.1 1.2 6L12 16.5 6.6 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Retos</button>
+    <button data-tab="impostor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="4.5"/><path d="M4.5 21c.8-4 3.5-6 7.5-6s6.7 2 7.5 6"/></svg>Impostor</button>
   </div>
 </nav>
 
@@ -524,7 +552,7 @@ const RETOS=[
 const VIAJE=['2026-12-18','2026-12-19','2026-12-20'];
 const PROGRAMA={
 '2026-12-18':[['10:00','Encuentro y desayuno: frito con salami y limón'],['11:00','Salida hacia Puerto Plata'],['13:00','Llegada a Puerto Plata. Actividad por determinar'],['14:00','Check-in y distribución de habitaciones'],['15:00','Cambiarnos y ponernos ready para la piscina'],['15:30','Piscina'],['16:00','Snack'],['16:30','Piscina y chercha'],['19:00','Baño y preparación para la noche'],['20:00','Cena'],['21:00','Cartas y preparación para el show'],['21:30','Show, animación y ¡UH, UH!'],['22:30','Buscar algo para picar, cartas, jacuzzi y chercha'],['22:30','Impostor (se decide por votación o ruleta)'],['24:00','Snack de medianoche, si está abierto'],['24:30','Monopoly hasta que el sueño nos derrote']],
-'2026-12-19':[['08:00','Desayuno'],['09:00','Prédica de Jesús David (20 minutos)'],['09:20','Piscina y actividades de animación'],['10:00','Snack'],['10:30','Piscina y juegos acuáticos'],['12:30','Almuerzo'],['13:00','Descansar un chin en las habitaciones'],['13:30','Playa'],['16:00','Snack'],['16:30','Piscina y chercha'],['19:00','Baño y preparación para la noche'],['20:00','Cena y juegos de cartas'],['21:00','Show y ¡UH, UH!'],['22:30','Cartas, jacuzzi y chercha'],['22:30','Impostor (se decide por votación o ruleta)'],['24:00','Snack de medianoche'],['24:30','Segunda jornada de Monopoly']],
+'2026-12-19':[['08:00','Desayuno'],['09:00','Prédica (se vota si se hace, quién predica y cuánto dura, o ruleta)'],['09:20','Piscina y actividades de animación'],['10:00','Snack'],['10:30','Piscina y juegos acuáticos'],['12:30','Almuerzo'],['13:00','Descansar un chin en las habitaciones'],['13:30','Playa'],['16:00','Snack'],['16:30','Piscina y chercha'],['19:00','Baño y preparación para la noche'],['20:00','Cena y juegos de cartas'],['21:00','Show y ¡UH, UH!'],['22:30','Cartas, jacuzzi y chercha'],['22:30','Impostor (se decide por votación o ruleta)'],['24:00','Snack de medianoche'],['24:30','Segunda jornada de Monopoly']],
 '2026-12-20':[['08:00','Desayuno'],['09:00','Sesión grupal de pilates'],['09:30','Piscina y última chercha'],['11:00','Preparación de equipaje y check-out según el horario del hotel'],['12:00','Almuerzo'],['13:00','Regreso a casa']]
 };
 const progFor=d=>(PROGRAMA[d]||[]).map((x,i)=>({id:'prog-'+d+'-'+i,day:d,time:x[0],title:x[1],place:'',src:'programa',by:null}));
@@ -574,8 +602,14 @@ const TPLS=[
   {q:'¿Dónde cenamos?',o:['Buffet','Italiano','Hibachi']},
   {q:'¿A qué hora desayunamos?',o:['8:00','9:00','10:00']},
   {q:'¿Amanecemos hoy?',o:['¡Claro que sí!','Mañana mejor']},
-  {q:'¿A qué jugamos?',o:['Impostor','Cartas','Monopoly']}
+  {q:'¿A qué jugamos?',o:['Impostor','Cartas','Monopoly']},
+  {q:'¿Hacemos devocional?',o:['Sí','No']},
+  {q:'¿Cuánto dura el devocional?',o:['10 minutos','15 minutos','20 minutos','30 minutos']},
+  {q:'¿Quién predica?',o:PEOPLE.map(p=>p.name)},
+  {q:'¿Hacemos la prédica del sábado a las 9:00?',o:['Sí','No']},
+  {q:'¿Cuánto dura la prédica?',o:['10 minutos','15 minutos','20 minutos','30 minutos']}
 ];
+const ADMIN='levit';
 
 /* ---------- Utilidades ---------- */
 const $=s=>document.querySelector(s);
@@ -609,7 +643,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
 /* ---------- Estado ---------- */
 const state={me:null,tab:'hoy',day:today(),mode:'connecting',readOnly:false,
-  agenda:[],props:[],votos:[],retos:[],multas:[],dias:{},ruleta:null,ronda:null,asis:[],uhuh:[],snacks:[],config:null};
+  agenda:[],props:[],votos:[],retos:[],multas:[],dias:{},ruleta:null,ronda:null,asis:[],uhuh:[],snacks:[],config:null,opciones:[]};
 
 /* ---------- Almacén: compartido (db) o local ---------- */
 const Store={shared:false,db:null,local:{},subs:[]};
@@ -679,10 +713,14 @@ function renderFlags(){
 }
 
 /* ---------- Pestañas ---------- */
+const TABOF={ruleta:'votar',decisiones:'votar',reglamento:'hoy'};
 function setTab(t){
   state.tab=t;lsSet('apostofres-tab',t);
+  const nt=TABOF[t]||t;
   document.querySelectorAll('.view').forEach(v=>{v.hidden=v.dataset.view!==t});
-  document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.tab===nt)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  if(t==='decisiones')renderDecisiones();
   if(t==='ruleta')requestAnimationFrame(drawWheel);
   window.scrollTo({top:0});
 }
@@ -698,7 +736,7 @@ function renderHoy(){
   if(isToday){const n=nowHM();for(const it of items){if((it.time||'')<=n)cur=it;else{next=it;break}}}
 
   // Atajos del viaje y cuenta regresiva
-  $('#trip-chips').innerHTML=VIAJE.map((v,i)=>'<button class="chip'+(v===d?' on':'')+'" data-act="goto" data-d="'+v+'">'+['Vie 18','Sáb 19','Dom 20'][i]+'</button>').join('');
+  $('#trip-chips').innerHTML='<select data-change="goto" aria-label="Ir a un día"><option value="hoy"'+(d===today()?' selected':'')+'>Hoy</option>'+VIAJE.map((v,i)=>'<option value="'+v+'"'+(v===d&&d!==today()?' selected':'')+'>'+['Viernes 18','Sábado 19','Domingo 20'][i]+' de diciembre</option>').join('')+'</select>';
   const tc=$('#trip-count');const diff=Math.round((parseDay(VIAJE[0])-parseDay(today()))/86400000);
   if(diff>0){tc.hidden=false;tc.textContent='Faltan '+diff+(diff===1?' día':' días')+' para Puerto Plata (18 al 20 de diciembre)'}else tc.hidden=true;
   // Ahora / próximo
@@ -749,49 +787,76 @@ function bdForm(){
 }
 
 /* ---------- VOTAR ---------- */
+/* ---------- Aprendizaje de decisiones ---------- */
+const ADMINS=[ADMIN];
+const isAdmin=()=>ADMINS.includes(state.me);
+function normQ(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function similar(a,b){const A=new Set(normQ(a).split(' ').filter(w=>w.length>2)),B=new Set(normQ(b).split(' ').filter(w=>w.length>2));if(!A.size||!B.size)return 0;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/(A.size+B.size-n)}
+const closedProps=()=>state.props.filter(p=>p.status==='cerrada'&&!p.meta);
+function winOf(p){const c=tally(p);const mx=Math.max(0,...c.map(a=>a.length));if(!mx)return null;const ws=c.map((a,i)=>a.length===mx?i:-1).filter(i=>i>=0);if(ws.length>1)return null;return {i:ws[0],text:p.options[ws[0]],n:mx,total:c.reduce((s,a)=>s+a.length,0)}}
+function learnFor(q){
+  const agg={};let last=null;
+  closedProps().filter(p=>similar(q,p.q)>=0.5).sort((a,b)=>(b.closedAt||0)-(a.closedAt||0)).forEach(p=>{const w=winOf(p);if(!w)return;if(!last)last={p,w};agg[w.text]=(agg[w.text]||0)+1});
+  return {list:Object.entries(agg).sort((a,b)=>b[1]-a[1]).map(([opt,wins])=>({opt,wins})),last};
+}
+function suggestionsFor(q){
+  const out=[],seen=new Set();const add=t=>{t=String(t||'').trim();const k=t.toLowerCase();if(!t||seen.has(k))return;seen.add(k);out.push(t)};
+  learnFor(q).list.forEach(x=>add(x.opt));
+  state.opciones.slice().sort((a,b)=>(b.uses||0)-(a.uses||0)).forEach(o=>add(o.t));
+  TPLS.forEach(t=>t.o.forEach(add));REST_DEF.forEach(add);
+  return out.slice(0,60);
+}
+function refreshSug(){const dl=$('#sug-opts');if(!dl)return;const q=($('#pr-q')||{}).value||'';dl.innerHTML=suggestionsFor(q).map(t=>'<option value="'+esc(t)+'"></option>').join('')}
+function updateHint(){
+  refreshSug();const h=$('#pr-hint');const q=($('#pr-q')||{}).value||'';if(!h)return;
+  const L=q.trim().length>3?learnFor(q):null;
+  if(L&&L.last){h.hidden=false;h.textContent='La última vez ("'+L.last.p.q+'") ganó '+L.last.w.text+' con '+L.last.w.n+' de '+L.last.w.total+(L.last.w.total===1?' voto.':' votos.')}else h.hidden=true;
+}
+function renderDecisiones(){
+  const done=state.props.filter(p=>p.status==='cerrada').sort((a,b)=>(b.closedAt||b.at||0)-(a.closedAt||a.at||0));
+  const tops={};closedProps().forEach(p=>{const w=winOf(p);if(w)tops[w.text]=(tops[w.text]||0)+1});
+  const arr=Object.entries(tops).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  $('#dec-learn').innerHTML=arr.length?arr.map(x=>'<div class="row" style="justify-content:space-between"><b>'+esc(x[0])+'</b><span class="small muted">ganó '+x[1]+(x[1]===1?' vez':' veces')+'</span></div>').join(''):'<span class="small muted">Cuando cierren votaciones, aquí la app va mostrando lo que más gana.</span>';
+  $('#dec-list').innerHTML=done.length?done.map(decCard).join(''):'<div class="empty">Todavía no hay decisiones. Cuando cierren una votación, aparece aquí.</div>';
+}
+function decCard(p){
+  const c=tally(p);const total=c.reduce((s,a)=>s+a.length,0);const w=winOf(p);const secret=p.vis==='secreta';
+  const res=!total?'Nadie votó':w?'Ganó: '+w.text+' · '+w.n+' de '+total+(total===1?' voto':' votos'):'Empate';
+  const counts=p.options.map((o,i)=>esc(o)+' '+c[i].length).join(' · ');
+  const who=secret?'<div class="small muted">Votación secreta: solo se ven los conteos.</div>':p.options.map((o,i)=>c[i].length?'<div class="small"><b>'+esc(o)+':</b> '+c[i].map(nm).join(', ')+'</div>':'').join('');
+  return '<div class="card prop"><div class="row" style="justify-content:space-between;align-items:flex-start"><h3 class="grow">'+esc(p.q)+'</h3>'+(secret?'<span class="tag">Secreta</span>':'')+(p.meta?'<span class="tag">Sobre una votación</span>':'')+'</div><div class="meta">Propuso '+esc(nm(p.by))+' · '+esc(dayLabel(p.day||today()))+'</div><div style="margin-top:8px"><b>'+esc(res)+'</b></div><div class="small muted" style="margin-top:2px">'+counts+'</div><div class="stack" style="margin-top:8px;gap:2px">'+who+'</div></div>';
+}
+
 function votesFor(pid){return state.votos.filter(v=>v.pid===pid)}
 function tally(p){const c=p.options.map(()=>[]);for(const v of votesFor(p.id)){if(c[v.opt])c[v.opt].push(v.who)}return c}
 function renderVotar(){
   const open=state.props.filter(p=>p.status!=='cerrada').sort((a,b)=>(b.at||0)-(a.at||0));
-  const closed=state.props.filter(p=>p.status==='cerrada').sort((a,b)=>(b.closedAt||b.at||0)-(a.closedAt||a.at||0)).slice(0,20);
   $('#props-open').innerHTML=open.length?open.map(propCard).join(''):'<div class="empty">No hay votaciones abiertas. Propongan algo abajo: dónde cenar, qué hacer en la tarde, a qué hora salir.</div>';
-  $('#props-closed').innerHTML=closed.length?closed.map(propCard).join(''):'<div class="empty">Cuando cierren una votación, aparece aquí con el ganador.</div>';
+  if(state.tab==='decisiones')renderDecisiones();
+  updateHint();
 }
 function propCard(p){
   const c=tally(p);const total=c.reduce((s,a)=>s+a.length,0);
   const voted=new Set(votesFor(p.id).map(v=>v.who));
-  const isOpen=p.status!=='cerrada';
+  const isOpen=p.status!=='cerrada';const secret=p.vis==='secreta';const held=isOpen&&!!p.hold;
   const myV=votesFor(p.id).find(v=>v.who===state.me);
-  const max=Math.max(0,...c.map(a=>a.length));
-  const wins=!isOpen&&max>0?c.map((a,i)=>a.length===max?i:-1).filter(i=>i>=0):[];
   const opts=p.options.map((o,i)=>{
     const n=c[i].length;const pct=total?Math.round(n/total*100):0;
-    return '<button class="opt'+(myV&&myV.opt===i?' mine':'')+(wins.includes(i)?' win':'')+'" '+(isOpen?'data-act="vote" data-pid="'+esc(p.id)+'" data-i="'+i+'"':'disabled')+'><span class="fill" style="width:'+pct+'%"></span><span class="lbl">'+esc(o)+'</span><span class="avs">'+c[i].slice(0,6).map(id=>av(id,'sm')).join('')+'</span><span class="n">'+n+'</span></button>';
+    return '<button class="opt'+(myV&&myV.opt===i?' mine':'')+'" '+(isOpen&&!held?'data-act="vote" data-pid="'+esc(p.id)+'" data-i="'+i+'"':'disabled')+'><span class="fill" style="width:'+pct+'%"></span><span class="lbl">'+esc(o)+'</span>'+(secret?'':'<span class="avs">'+c[i].slice(0,6).map(id=>av(id,'sm')).join('')+'</span>')+'<span class="n">'+n+'</span></button>';
   }).join('');
   const missing=PEOPLE.filter(x=>!voted.has(x.id)).map(x=>x.name);
-  let foot='';
-  if(isOpen){
-    foot='<span class="small muted">Votaron '+voted.size+' de 12'+(missing.length&&missing.length<=5?' · Faltan: '+esc(missing.join(', ')):'')+'</span><span class="row"><button class="btn sm" data-act="close" data-pid="'+esc(p.id)+'">Cerrar votación</button><button class="btn sm ghost danger" data-act="prop-del" data-pid="'+esc(p.id)+'">Borrar</button></span>';
-  }else{
-    const tie=wins.length>1;
-    let res=max===0?'Nadie votó':tie?'Empate: '+wins.map(i=>p.options[i]).join(' vs '):'Ganó: '+p.options[wins[0]];
-    let acts='';
-    if(tie)acts+='<button class="btn sm sun" data-act="tie" data-pid="'+esc(p.id)+'">Desempatar con la ruleta</button>';
-    else if(max>0&&!p.inAgenda)acts+='<input type="time" id="t-'+esc(p.id)+'" value="'+esc(p.time||'')+'" style="width:auto;min-height:32px;padding:4px 8px" aria-label="Hora"><button class="btn sm primary" data-act="to-agenda" data-pid="'+esc(p.id)+'">Pasar al plan</button>';
-    else if(p.inAgenda)acts+='<span class="small muted">Ya está en el plan</span>';
-    acts+='<button class="btn sm ghost danger" data-act="prop-del" data-pid="'+esc(p.id)+'">Borrar</button>';
-    foot='<b>'+esc(res)+'</b><span class="row">'+acts+'</span>';
-  }
-  return '<div class="card prop"><div class="row" style="justify-content:space-between;align-items:flex-start"><h3 class="grow">'+esc(p.q)+'</h3><span class="status '+(isOpen?'open':'closed')+'">'+(isOpen?'Abierta':'Cerrada')+'</span></div><div class="meta">Propuso '+esc(nm(p.by))+' · '+esc(dayLabel(p.day||today()))+(p.time?' · '+esc(fmtT(p.time)):'')+'</div><div class="opts">'+opts+'</div><div class="foot">'+foot+'</div></div>';
+  const canDel=state.me&&(state.me===p.by||isAdmin());
+  let foot=(isOpen?'<span class="small muted">Votaron '+voted.size+' de 12'+(missing.length&&missing.length<=5?' · Faltan: '+esc(missing.join(', ')):'')+'</span><span class="row">'+(held?'':'<button class="btn sm" data-act="close" data-pid="'+esc(p.id)+'">Cerrar votación</button>')+(!held&&!p.meta&&state.me&&state.me!==p.by?'<button class="btn sm ghost" data-act="vis-req" data-pid="'+esc(p.id)+'">Pedir votar si es '+(secret?'visible':'secreta')+'</button>':'')+(canDel?'<button class="btn sm ghost danger" data-act="prop-del" data-pid="'+esc(p.id)+'">Borrar</button>':'')+'</span>':'');
+  return '<div class="card prop"><div class="row" style="justify-content:space-between;align-items:flex-start"><h3 class="grow">'+esc(p.q)+'</h3><span class="status open">Abierta</span></div><div class="meta">Propuso '+esc(nm(p.by))+' · '+esc(dayLabel(p.day||today()))+(p.time?' · '+esc(fmtT(p.time)):'')+' · '+(secret?'secreta':'visible')+(p.meta?' · sobre otra votación':'')+'</div>'+(held?'<div class="hold" style="margin-top:8px">En espera: primero se vota si esta votación es visible o secreta.</div>':'')+'<div class="opts">'+opts+'</div><div class="foot">'+foot+'</div></div>';
 }
 function addOptRow(val){
   const box=$('#pr-opts');const n=box.children.length;
   const r=document.createElement('div');r.className='optrow';
-  r.innerHTML='<input type="text" maxlength="40" placeholder="Opción '+(n+1)+'" id="pr-o-'+rid()+'"><button type="button" class="btn sm ghost" data-act="pr-rm" aria-label="Quitar opción">✕</button>';
+  r.innerHTML='<input type="text" list="sug-opts" maxlength="40" placeholder="Opción '+(n+1)+'" id="pr-o-'+rid()+'"><button type="button" class="btn sm ghost" data-act="pr-rm" aria-label="Quitar opción">✕</button>';
   r.querySelector('input').value=val||'';box.appendChild(r);
 }
 function resetPropForm(t){
-  $('#pr-q').value=t?t.q:'';$('#pr-time').value='';
+  $('#pr-q').value=t?t.q:'';$('#pr-time').value='';$('#pr-vis').value='visible';
   $('#pr-opts').innerHTML='';(t?t.o:['','']).forEach(addOptRow);
 }
 
@@ -861,7 +926,7 @@ function renderRuletaSide(){
   $('#rl-preset').textContent=presetName()+(state.ruleta&&state.ruleta.why?' · '+state.ruleta.why:'');
   $('#rl-count').textContent=opts.length+' opciones';
   $('#rl-opts').innerHTML=opts.map((o,i)=>'<li><span class="sw" style="background:'+cols[i%cols.length]+'"></span><span class="t">'+esc(o)+'</span><button class="btn sm ghost danger" data-act="rl-rm" data-i="'+i+'" aria-label="Quitar '+esc(o)+'">Quitar</button></li>').join('');
-  $('#presets').innerHTML=PRESETS.map(p=>'<button class="chip'+(p.name===presetName()?' on':'')+'" data-act="preset" data-p="'+esc(p.name)+'">'+esc(p.name)+'</button>').join('');
+  $('#presets').innerHTML='<select data-change="preset" aria-label="Cargar opciones">'+PRESETS.map(p=>'<option'+(p.name===presetName()?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>';
   const h=(state.ruleta&&state.ruleta.hist)||[];
   $('#rl-hist').innerHTML=h.length?h.map(x=>'<li>'+av(x.by,'sm')+'<span class="grow"><b>'+esc(x.label)+'</b> <span class="muted small">· '+esc(x.preset||'')+'</span></span><span class="small muted">'+esc(ago(x.at))+'</span></li>').join(''):'<li class="muted">Todavía nadie ha girado.</li>';
 }
@@ -912,7 +977,7 @@ function fillSelects(){
   $('#mu-who').innerHTML=opts;
   $('#mu-rule').innerHTML=MULTAS.map((m,i)=>'<option value="'+i+'">'+esc(m.t)+' (−'+m.p+')</option>').join('');
   $('#imp-cat').innerHTML='<option value="">Al azar</option>'+Object.keys(CATS).map(c=>'<option>'+esc(c)+'</option>').join('');
-  $('#tpls').innerHTML=TPLS.map((t,i)=>'<button type="button" class="chip" data-act="tpl" data-i="'+i+'">'+esc(t.q)+'</button>').join('');
+  $('#tpls').innerHTML='<select data-change="tpl" aria-label="Plantilla"><option value="">Elegir una plantilla…</option>'+TPLS.map((t,i)=>'<option value="'+i+'">'+esc(t.q)+'</option>').join('')+'</select>';
 }
 
 /* ---------- IMPOSTOR ---------- */
@@ -987,9 +1052,20 @@ document.addEventListener('click',async e=>{
     case 'close':{
       const p=state.props.find(x=>x.id===el.dataset.pid);if(!p)return;
       const c=tally(p);if(!c.some(x=>x.length))return toast('Nadie ha votado todavía');
-      await w(()=>S.update('propuestas/'+p.id,{status:'cerrada',closedAt:Date.now(),closedBy:state.me||''}));
+      const ok=await w(()=>S.update('propuestas/'+p.id,{status:'cerrada',closedAt:Date.now(),closedBy:state.me||''}));
+      if(ok&&p.meta&&p.target){
+        const wn=winOf(p);const tgt=state.props.find(x=>x.id===p.target);
+        const vis=wn?(wn.i===0?'visible':'secreta'):(tgt&&tgt.vis)||'visible';
+        await w(()=>S.update('propuestas/'+p.target,{vis,hold:null}),'Se decidió: la votación es '+vis);
+      }
       break}
-    case 'prop-del':{if(!armed(el))return;const pid=el.dataset.pid;
+    case 'vis-req':{
+      if(!needMe())return;const t=state.props.find(x=>x.id===el.dataset.pid);if(!t||t.hold||t.meta)return;
+      const mid=rid();
+      const ok=await w(()=>S.set('propuestas/'+mid,{q:'¿La votación «'+t.q+'» es visible o secreta?',options:['Visible: todos ven quién votó','Secreta: solo conteos'],vis:'visible',meta:true,target:t.id,day:t.day||today(),status:'abierta',by:state.me,at:Date.now()}));
+      if(ok)await w(()=>S.update('propuestas/'+t.id,{hold:mid}),'Se abrió la votación sobre cómo votar');
+      break}
+    case 'prop-del':{const pp=state.props.find(x=>x.id===el.dataset.pid);if(!pp||!(isAdmin()||(pp.status!=='cerrada'&&state.me===pp.by)))return toast('Solo quien la propuso puede borrarla');if(!armed(el))return;const pid=el.dataset.pid;
       const ok=await w(()=>S.del('propuestas/'+pid));
       if(ok)for(const v of votesFor(pid)){try{await S.del('votos/'+v.id)}catch(err){}}
       break}
@@ -1046,10 +1122,11 @@ document.addEventListener('click',async e=>{
       const q=$('#pr-q').value.trim();const options=[...$('#pr-opts').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
       if(!q)return toast('Escribe la pregunta');if(options.length<2)return toast('Pon por lo menos 2 opciones');
       const ok=await saveOpts(options,'Decisión',q);if(ok)setTab('ruleta');break}
-    case 'imp-votar':{resetPropForm(TPLS[TPLS.length-1]);setTab('votar');$('#pr-q').focus();break}
+    case 'imp-votar':{resetPropForm(TPLS[4]);updateHint();setTab('votar');$('#pr-q').focus();break}
+    case 'prop-tpl':{resetPropForm(TPLS[Number(el.dataset.i)]);updateHint();setTab('votar');$('#pr-q').focus();break}
     case 'pred-timer':{
-      clearInterval(predT);let secs=20*60;const out=$('#pred-out');
-      const tick=()=>{out.textContent=pad(Math.floor(secs/60))+':'+pad(secs%60);if(secs--<=0){clearInterval(predT);toast('¡Se acabaron los 20 minutos!')}};
+      clearInterval(predT);let secs=(Number(($('#pred-min')||{}).value)||20)*60;const out=$('#pred-out');
+      const tick=()=>{out.textContent=pad(Math.floor(secs/60))+':'+pad(secs%60);if(secs--<=0){clearInterval(predT);toast('¡Se acabó el tiempo!')}};
       tick();predT=setInterval(tick,1000);break}
     case 'imp-peek':{revealed=!revealed;clearTimeout(revealT);if(revealed)revealT=setTimeout(()=>{revealed=false;renderImpostor()},5000);renderImpostor();break}
   }
@@ -1067,8 +1144,10 @@ $('#f-prop').addEventListener('submit',async e=>{
   const q=$('#pr-q').value.trim();const options=[...$('#pr-opts').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
   if(!q)return toast('Escribe la pregunta');if(options.length<2)return toast('Pon por lo menos 2 opciones');
   if(new Set(options.map(o=>o.toLowerCase())).size!==options.length)return toast('Hay opciones repetidas');
-  const ok=await w(()=>S.add('propuestas',{q,options,day:state.day,time:$('#pr-time').value||'',status:'abierta',by:state.me,at:Date.now()}),'Votación lanzada');
-  if(ok){resetPropForm(null);document.getElementById('props-open').scrollIntoView({behavior:'smooth',block:'start'})}
+  const ok=await w(()=>S.add('propuestas',{q,options,vis:$('#pr-vis').value||'visible',day:state.day,time:$('#pr-time').value||'',status:'abierta',by:state.me,at:Date.now()}),'Votación lanzada');
+  if(ok){
+    for(const o of options){const key=normQ(o).replace(/ /g,'-').slice(0,40)||rid();const ex=state.opciones.find(x=>x.id===key);try{await S.set('opciones/'+key,{t:o,uses:((ex&&ex.uses)||0)+1,by:state.me,at:Date.now()})}catch(err){}}
+    resetPropForm(null);document.getElementById('props-open').scrollIntoView({behavior:'smooth',block:'start'})}
 });
 $('#f-rl').addEventListener('submit',async e=>{
   e.preventDefault();const v=$('#rl-new').value.trim();if(!v)return;
@@ -1080,6 +1159,13 @@ $('#f-multa').addEventListener('submit',async e=>{
   e.preventDefault();if(!needMe())return;const who=$('#mu-who').value,mu=MULTAS[Number($('#mu-rule').value)]||MULTAS[0];
   await w(()=>S.add('multas',{who,rule:mu.t,p:mu.p,by:state.me,at:Date.now()}),'Multa para '+nm(who)+': −'+mu.p);
 });
+document.addEventListener('change',async e=>{
+  const el=e.target.closest('[data-change]');if(!el)return;const k=el.dataset.change,v=el.value;
+  if(k==='goto'){state.day=v==='hoy'?today():v;renderHoy()}
+  else if(k==='preset'){await loadPreset(v,'')}
+  else if(k==='tpl'){if(v==='')return;resetPropForm(TPLS[Number(v)]);updateHint();$('#pr-q').focus()}
+});
+$('#pr-q').addEventListener('input',updateHint);
 $('#picker').addEventListener('click',e=>{if(e.target.id==='picker'&&state.me)closePicker()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#picker').hidden&&state.me)closePicker()});
 
@@ -1093,6 +1179,7 @@ function subscribeAll(){
   subCol('retoslog',a=>{state.retos=a;renderRetos()});
   subCol('multas',a=>{state.multas=a;renderRetos()});
   subCol('dias',a=>{state.dias=Object.fromEntries(a.map(d=>[d.id,d]));renderHoy()});
+  subCol('opciones',a=>{state.opciones=a;refreshSug()});
   subCol('asistencia',a=>{state.asis=a;renderHoy();renderRetos()});
   subCol('uhuh',a=>{state.uhuh=a;renderHoy()});
   subCol('snacks',a=>{state.snacks=a;renderHoy();renderRetos()});
