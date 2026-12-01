@@ -23,6 +23,7 @@ Barra de abajo (5 botones): **Hoy · Votar · Feed (centro) · Retos · Impostor
 - Quien llega a 10 puede borrar una para subir otra. Al borrar elige: quitarla del todo, o quitarla del feed pero dejarla en el álbum final. Solo el dueño borra lo suyo; Levit puede borrar cualquier cosa.
 - Se puede dar me gusta y comentar publicaciones e historias.
 - Las votaciones que alguien proponga (y sus resultados) también salen en el Feed, y avisan a todos.
+- Invitaciones ("voy a estar en el buffet"): salen en el Feed, avisan a todos, y los demás pueden comentar y decir que van o que no pueden.
 - Cada foto lleva la actividad del programa ("Piscina", "Cena").
 - Al terminar el viaje, el Feed pasa a modo álbum y todos pueden ver y descargar todo (lo que cada dueño dejó visible).
 **Acceso:** código del grupo + enlace personal con llave por persona (da acceso e identidad).
@@ -76,6 +77,7 @@ Allá puede haber poco internet, así que la app se construye pensando en eso de
 
 ## 6. Notificaciones previstas
 **Feed:** me gusta; comentario en tu publicación; respuesta a tu comentario; mención; historia nueva; tu historia está por vencer (a los 90 min); te etiquetaron en una foto; el álbum está abierto.
+**Invitaciones:** alguien te invita; alguien dijo que va a tu invitación; comentaron tu invitación.
 **Votar:** votación nueva; te falta votar; resultado; empate → ruleta; votación previa sobre visibilidad.
 **Programa:** 10 minutos antes de cada actividad; desayuno 8:00; "Actividad por determinar" del viernes; cuenta regresiva antes del viaje.
 **Reserva:** primera pregunta el viernes y cada mañana; se reservó, y dónde.

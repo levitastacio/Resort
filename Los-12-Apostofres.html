@@ -247,6 +247,7 @@ ul.plain{list-style:none;margin:0;padding:0}
 .ring.un{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent)}
 .ring.seen{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--line)}
 .ring.add .plus{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:18px;line-height:1;border:2px solid var(--bg)}
+.invbody{padding:0 16px 6px}.invt{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2}.invact{padding:6px 14px;gap:8px}
 .votef .card{box-shadow:none;background:var(--bg)}
 .post{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;padding-bottom:12px}
 .ph{display:flex;align-items:center;gap:10px;padding:12px 14px}
@@ -456,6 +457,7 @@ img.th{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var
     <div id="feed-main" class="stack">
       <div id="stories" class="stories"></div>
       <button class="card linkcard" data-fa="cam-open" data-k="post"><span>Tomar una foto<span class="small muted" style="display:block;font-weight:500" id="feed-quota"></span></span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5a2 2 0 0 1 2-2h1.6l1.2-1.8h6.4l1.2 1.8H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.6" r="3.2"/></svg></button>
+      <button class="card linkcard" data-fa="inv-open"><span>Invitar a los demás<span class="small muted" style="display:block;font-weight:500">Por ejemplo: "Voy a estar en el buffet". Les avisa a todos.</span></span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
       <div id="feed-list" class="stack"></div>
     </div>
     <div id="album" class="stack" hidden></div>
@@ -740,7 +742,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
 /* ---------- Estado ---------- */
 const state={me:null,tab:'hoy',day:today(),mode:'connecting',readOnly:false,
-  agenda:[],props:[],votos:[],retos:[],multas:[],dias:{},ruleta:null,ronda:null,asis:[],uhuh:[],snacks:[],config:null,opciones:[],posts:[],likes:[],coms:[],perfiles:{},shared:false};
+  agenda:[],props:[],votos:[],retos:[],multas:[],dias:{},ruleta:null,ronda:null,asis:[],uhuh:[],snacks:[],config:null,opciones:[],posts:[],likes:[],coms:[],perfiles:{},shared:false,invs:[],rsvp:[]};
 
 /* ---------- Almacén: compartido (db) o local ---------- */
 const Store={shared:false,db:null,local:{},subs:[]};
@@ -1357,15 +1359,36 @@ function renderFeed(){
   renderNotifBadge();
   if(feedMode==='album'){renderAlbum();return}
   renderStories();
-  const list=activePosts().map(p=>({t:p.at||0,k:'post',p})).concat(state.props.map(p=>({t:p.status==='cerrada'?(p.closedAt||p.at||0):(p.at||0),k:'vote',p}))).sort((a,b)=>b.t-a.t);
+  const list=activePosts().map(p=>({t:p.at||0,k:'post',p})).concat(state.props.map(p=>({t:p.status==='cerrada'?(p.closedAt||p.at||0):(p.at||0),k:'vote',p}))).concat(state.invs.map(p=>({t:p.at||0,k:'inv',p}))).sort((a,b)=>b.t-a.t);
   const q=$('#feed-quota');
   q.textContent=state.me?'Publicaciones: '+myPosts().length+' de '+LIM_POST+' · Historias de hoy: '+myStoriesToday()+' de '+LIM_STORY:'Dinos quién eres para publicar.';
-  $('#feed-list').innerHTML=list.length?list.map(x=>x.k==='post'?postCard(x.p):voteCard(x.p)).join(''):'<div class="empty">Todavía no hay nada. Toca "Tomar una foto" o propongan una votación.</div>';
+  $('#feed-list').innerHTML=list.length?list.map(x=>x.k==='post'?postCard(x.p):x.k==='vote'?voteCard(x.p):invCard(x.p)).join(''):'<div class="empty">Todavía no hay nada. Toca "Tomar una foto" o propongan una votación.</div>';
   hydrate($('#feed-list'));
 }
 function voteCard(p){
   const open=p.status!=='cerrada';
   return '<div class="post votef"><header class="ph">'+av(p.by)+'<div class="grow"><b>'+esc(nm(p.by))+'</b><div class="small muted">'+(open?'propuso una votación':'cerró una votación')+' · '+esc(ago(open?(p.at||0):(p.closedAt||p.at||0)))+'</div></div><button class="btn sm ghost" data-tab="votar">Abrir</button></header><div style="padding:0 12px 4px">'+(open?propCard(p):decCard(p))+'</div></div>';
+}
+function invCard(v){
+  const R=state.rsvp.filter(r=>r.inv===v.id);const going=R.filter(r=>r.v==='voy'),no=R.filter(r=>r.v==='no');const mine=R.find(r=>r.who===state.me);
+  const C=comsOf(v.id).filter(c=>!c.parent);const own=state.me&&(state.me===v.who||isAdmin());const id=esc(v.id);
+  return '<article class="post inv"><header class="ph">'+av(v.who)+'<div class="grow"><b>'+esc(nm(v.who))+'</b><div class="small muted">invita · '+esc(ago(v.at))+'</div></div>'+(own?'<button class="btn sm ghost danger" data-fa="inv-del" data-id="'+id+'">Cancelar</button>':'')+'</header>'+
+    '<div class="invbody"><div class="invt">'+esc(v.text)+'</div>'+((v.place||v.time)?'<div class="small muted">'+(v.place?esc(v.place):'')+(v.place&&v.time?' · ':'')+(v.time?esc(fmtT(v.time)):'')+'</div>':'')+'</div>'+
+    '<div class="row invact"><button class="btn'+(mine&&mine.v==='voy'?' primary':'')+'" data-fa="rsvp" data-id="'+id+'" data-v="voy">Voy</button><button class="btn'+(mine&&mine.v==='no'?' primary':'')+'" data-fa="rsvp" data-id="'+id+'" data-v="no">No puedo</button><button class="ib" data-fa="com-open" data-id="'+id+'" aria-label="Comentar">'+bubble+'</button></div>'+
+    '<div class="pl">'+(going.length?'<b>Van '+going.length+':</b> '+going.map(r=>esc(nm(r.who))).join(', '):'<span class="muted">Nadie ha confirmado todavía</span>')+(no.length?'<span class="muted"> · No pueden: '+no.map(r=>esc(nm(r.who))).join(', ')+'</span>':'')+'</div>'+
+    (C.length>2?'<button class="vc" data-fa="com-open" data-id="'+id+'">Ver los '+C.length+' comentarios</button>':'')+C.slice(-2).map(c=>'<div class="pc"><b>'+esc(nm(c.who))+'</b> '+esc(c.text)+'</div>').join('')+
+    '<button class="vc" data-fa="com-open" data-id="'+id+'">Comenta o di que vas…</button></article>';
+}
+function invOpen(){
+  if(!needMe())return;
+  const tpls=['Voy a estar en el buffet','Voy a la piscina','Voy a la playa','Voy al jacuzzi','Estoy en la habitación, ¿quién se une?','Voy a buscar algo para picar'];
+  Sheet.open('<h2 style="font-size:20px">Invitar a los demás</h2><form id="f-inv" class="stack" autocomplete="off" style="margin-top:12px"><label class="fl">Escoge una frase o escribe la tuya<select id="iv-tpl"><option value="">Elegir…</option>'+tpls.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></label><label class="fl">¿Qué vas a hacer?<input type="text" id="iv-text" maxlength="100" placeholder="Voy a estar en el buffet" required></label><label class="fl">Dónde (opcional)<input type="text" id="iv-place" maxlength="60" placeholder="Restaurante, piscina, lobby…"></label><label class="fl" style="max-width:200px">Hora (opcional)<input type="time" id="iv-time"></label><div class="row"><button class="btn primary" type="submit">Enviar invitación</button><button class="btn ghost" type="button" data-fa="sheet-close">Cancelar</button></div><span class="small muted">Les llega un aviso a todos y sale en el Feed. Ellos pueden comentar y decir que van.</span></form>');
+}
+async function invSend(){
+  if(!needMe())return;const text=$('#iv-text').value.trim();if(!text)return toast('Escribe qué vas a hacer');
+  const id=rid();const at=Date.now();
+  const ok=await w(()=>S.set('invs/'+id,{who:state.me,text,place:$('#iv-place').value.trim(),time:$('#iv-time').value||'',day:today(),at}),'Invitación enviada');
+  if(ok){try{await S.set('rsvp/'+id+'_'+state.me,{inv:id,who:state.me,v:'voy',at})}catch(e){}Sheet.close();setTab('feed');feedMode='feed';renderFeed();window.scrollTo({top:0,behavior:'smooth'})}
 }
 function postCard(p){
   const L=likesOf(p.id),C=comsOf(p.id),top=C.filter(c=>!c.parent);const mine=L.some(l=>l.who===state.me);
@@ -1498,15 +1521,15 @@ const Sheet={open(html,cls){const s=$('#sheet');s.innerHTML='<div class="sheet'+
 /* ---------- Comentarios (estilo Instagram) ---------- */
 let cmTarget=null,cmReply=null;
 function commentsOpen(id){
-  cmTarget=id;cmReply=null;const p=state.posts.find(x=>x.id===id);
+  cmTarget=id;cmReply=null;
   Sheet.open('<div class="grab" aria-hidden="true"></div><h2 class="cmt">Comentarios</h2><div id="cm-list" class="cmlist"></div><form id="f-cm" class="cmbar" autocomplete="off">'+av(state.me||'')+'<input type="text" id="cm-in" maxlength="300" placeholder="Añade un comentario…" aria-label="Comentario"><button class="cmpub" type="submit" id="cm-go" disabled>Publicar</button></form>','cm');
   paintComments();
 }
 function paintComments(){
-  const box=$('#cm-list');if(!box||!cmTarget)return;const p=state.posts.find(x=>x.id===cmTarget);if(!p)return;
+  const box=$('#cm-list');if(!box||!cmTarget)return;const p=state.posts.find(x=>x.id===cmTarget)||state.invs.find(x=>x.id===cmTarget);if(!p)return;
   const all=comsOf(cmTarget);const top=all.filter(c=>!c.parent);
   const item=(c,sub)=>{const L=likesOf(c.id);const on=L.some(l=>l.who===state.me);return '<div class="cm'+(sub?' sub':'')+'">'+av(c.who,sub?'sm':'')+'<div class="grow"><div><b>'+esc(nm(c.who))+'</b> '+esc(c.text)+'</div><div class="small muted cmmeta">'+esc(ago(c.at))+(L.length?' · '+L.length+(L.length===1?' me gusta':' me gusta'):'')+' · <button class="lnk" data-fa="cm-reply" data-id="'+esc(c.parent||c.id)+'" data-who="'+esc(c.who)+'">Responder</button>'+((state.me===c.who||isAdmin())?' · <button class="lnk" data-fa="cm-del" data-id="'+esc(c.id)+'">Borrar</button>':'')+'</div></div><button class="ib sm'+(on?' on':'')+'" data-fa="cm-like" data-id="'+esc(c.id)+'" aria-label="Me gusta al comentario">'+heart(on).replace('width="26" height="26"','width="16" height="16"')+'</button></div>'};
-  const cap=p.cap?'<div class="cm">'+av(p.who)+'<div class="grow"><div><b>'+esc(nm(p.who))+'</b> '+esc(p.cap)+'</div><div class="small muted cmmeta">'+esc(ago(p.at))+'</div></div></div>':'';
+  const cap=(p.cap||p.text)?'<div class="cm">'+av(p.who)+'<div class="grow"><div><b>'+esc(nm(p.who))+'</b> '+esc(p.cap||p.text)+'</div><div class="small muted cmmeta">'+esc(ago(p.at))+'</div></div></div>':'';
   box.innerHTML=cap+(top.length?top.map(c=>item(c,false)+all.filter(r=>r.parent===c.id).map(r=>item(r,true)).join('')).join(''):'<div class="empty" style="margin:16px 0">Todavía no hay comentarios. Escribe el primero.</div>');
 }
 async function commentSend(){
@@ -1555,11 +1578,13 @@ async function zipPosts(list,name){
 
 /* ---------- Actividad (avisos dentro de la app) ---------- */
 function notifList(){
-  if(!state.me)return [];const me=state.me;const out=[];const mineIds=new Set(state.posts.filter(p=>p.who===me).map(p=>p.id));const myComs=new Set(state.coms.filter(c=>c.who===me).map(c=>c.id));
-  state.likes.forEach(l=>{if(l.who===me)return;if(mineIds.has(l.target))out.push({at:l.at,t:nm(l.who)+' le dio me gusta a tu '+(state.posts.find(p=>p.id===l.target).kind==='story'?'historia':'foto'),k:'like'});else if(myComs.has(l.target))out.push({at:l.at,t:nm(l.who)+' le dio me gusta a tu comentario',k:'like'})});
+  if(!state.me)return [];const me=state.me;const out=[];const mineIds=new Set(state.posts.filter(p=>p.who===me).concat(state.invs.filter(v=>v.who===me)).map(p=>p.id));const myInvIds=new Set(state.invs.filter(v=>v.who===me).map(v=>v.id));const myComs=new Set(state.coms.filter(c=>c.who===me).map(c=>c.id));
+  state.likes.forEach(l=>{if(l.who===me)return;if(mineIds.has(l.target))out.push({at:l.at,t:nm(l.who)+' le dio me gusta a tu '+((state.posts.find(p=>p.id===l.target)||{}).kind==='story'?'historia':'foto'),k:'like'});else if(myComs.has(l.target))out.push({at:l.at,t:nm(l.who)+' le dio me gusta a tu comentario',k:'like'})});
   state.coms.forEach(c=>{if(c.who===me)return;if(mineIds.has(c.target))out.push({at:c.at,t:nm(c.who)+' comentó: '+c.text,k:'com'});else if(c.parent&&myComs.has(c.parent))out.push({at:c.at,t:nm(c.who)+' te respondió: '+c.text,k:'com'})});
   state.props.filter(p=>p.status!=='cerrada'&&!p.hold&&!votesFor(p.id).some(v=>v.who===me)).forEach(p=>out.push({at:p.at||0,t:(p.by!==me?nm(p.by)+' propuso una votación: ':'Falta tu voto: ')+p.q,k:'voto'}));
   state.retos.filter(r=>r.who===me&&r.status==='pendiente').forEach(r=>out.push({at:r.at||0,t:'Reto para ti: '+r.reto,k:'reto'}));
+  state.invs.filter(v=>v.who!==me).forEach(v=>out.push({at:v.at,t:nm(v.who)+' invita: '+v.text+(v.place?' ('+v.place+')':''),k:'inv'}));
+  state.rsvp.filter(r=>r.who!==me&&r.v==='voy'&&myInvIds.has(r.inv)).forEach(r=>out.push({at:r.at,t:nm(r.who)+' dijo que va a tu invitación',k:'inv'}));
   activeStories().filter(s=>s.who!==me&&!seenGet()[s.id]).forEach(s=>out.push({at:s.at,t:nm(s.who)+' subió una historia',k:'story'}));
   return out.sort((a,b)=>b.at-a.at).slice(0,40);
 }
@@ -1608,12 +1633,19 @@ document.addEventListener('click',async e=>{
     case 'notif-open':notifOpen();break;
     case 'push-on':{try{const r=await Notification.requestPermission();lsSet('apostofres-avisos',r);toast(r==='granted'?'Avisos permitidos. Se completan al conectar el servidor.':'No se permitieron los avisos')}catch(err){toast('Este navegador no permite avisos')}break}
     case 'pf-pick':$('#pf-file').click();break;
+    case 'inv-open':invOpen();break;
+    case 'rsvp':{
+      if(!needMe())return;const rid2=id+'_'+state.me;const ex=state.rsvp.find(r=>r.id===rid2);const v=el.dataset.v;
+      if(ex&&ex.v===v)await w(()=>S.del('rsvp/'+rid2));else await w(()=>S.set('rsvp/'+rid2,{inv:id,who:state.me,v,at:Date.now()}),v==='voy'?'Dijiste que vas':'Avisaste que no puedes');
+      break}
+    case 'inv-del':{if(!armed(el))return;const ok=await w(()=>S.del('invs/'+id),'Invitación cancelada');if(ok){for(const r of state.rsvp.filter(x=>x.inv===id))try{await S.del('rsvp/'+r.id)}catch(e){}for(const c of comsOf(id))try{await S.del('coms/'+c.id)}catch(e){}}break}
   }
 });
 document.addEventListener('click',e=>{const b=e.target.closest('#feed-seg button');if(b){feedMode=b.dataset.fs;renderFeed()}});
 document.addEventListener('submit',async e=>{
   const f=e.target;
   if(f.id==='f-comp'){e.preventDefault();composeSend()}
+  else if(f.id==='f-inv'){e.preventDefault();invSend()}
   else if(f.id==='f-cm'){e.preventDefault();commentSend()}
   else if(f.dataset&&f.dataset.faForm==='story-rep'){
     e.preventDefault();if(!needMe())return;const inp=f.querySelector('input');const text=inp.value.trim();if(!text)return;
@@ -1624,6 +1656,7 @@ document.addEventListener('input',e=>{if(e.target.id==='cm-in')$('#cm-go').disab
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.id==='cp-kind')composeLimits();
+  else if(t.id==='iv-tpl'){if(t.value){$('#iv-text').value=t.value}}
   else if(t.id==='pf-file'&&t.files&&t.files[0]){await setProfilePhoto(t.files[0]);t.value=''}
   else if(t.id==='cam-file'&&t.files&&t.files[0]){const bm=await fileToBitmap(t.files[0]);await camTake(bm)}
   else if(t.id==='sh-toggle'){state.shared=t.checked;lsSet('apostofres-shared',t.checked?'1':'0');if(t.checked){lsSet('apostofres-me','');state.me=null}renderMe();renderFlags();renderAllViews();toast(t.checked?'Teléfono compartido: preguntaré quién eres en cada acción':'Modo normal: este teléfono es tuyo')}
@@ -1642,6 +1675,8 @@ function subscribeAll(){
   subCol('multas',a=>{state.multas=a;renderRetos()});
   subCol('dias',a=>{state.dias=Object.fromEntries(a.map(d=>[d.id,d]));renderHoy()});
   subCol('perfiles',a=>{state.perfiles=Object.fromEntries(a.map(x=>[x.id,x]));renderMe();renderAllViews()});
+  subCol('invs',a=>{state.invs=a;renderFeed()});
+  subCol('rsvp',a=>{state.rsvp=a;renderFeed()});
   subCol('posts',a=>{state.posts=a;renderFeed();if(shot&&!$('#comp').hidden)composeRefresh()});
   subCol('likes',a=>{state.likes=a;renderFeed();paintComments()});
   subCol('coms',a=>{state.coms=a;renderFeed();paintComments()});
