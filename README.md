@@ -9,3 +9,8 @@ Aquí se **unen y prueban** los trabajos de las ramas `Levit` y `Saul` antes de 
 
 ## Estado
 - Base: copia de `main`.
+
+## Estado
+- Contiene todo lo de `Levit` (app completa conectada a Supabase), listo para probar en los teléfonos.
+- Para publicar una vista de prueba en Netlify: conectar esta rama como "branch deploy". Cuando todo funcione, se pasa a `main`.
+- Las llaves personales y el código del grupo no están en el repositorio.
