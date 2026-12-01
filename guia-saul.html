@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guía de Saul · Los 12 Apostofres</title>
+<style>
+:root{--bg:#F5F7FA;--surface:#fff;--ink:#0D1117;--muted:#5B6575;--line:#E2E7EE;--accent:#004799;--on:#fff;--soft:#E6EEF8;--code:#F0F3F8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0A0C10;--surface:#14181F;--ink:#EEF1F5;--muted:#98A2B1;--line:#232A35;--accent:#5D9CF2;--on:#06101F;--soft:#16233A;--code:#0E1218;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px max(20px,env(safe-area-inset-right)) 80px max(20px,env(safe-area-inset-left))}
+h1{font-size:32px;letter-spacing:-.03em;margin:0 0 6px}h2{font-size:22px;letter-spacing:-.02em;margin:0 0 6px}
+p{margin:6px 0}.muted{color:var(--muted)}
+.card{background:var(--surface);border-radius:22px;padding:18px 20px;margin-top:16px;box-shadow:0 1px 2px rgba(13,17,23,.04),0 10px 28px rgba(0,40,90,.07)}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on);font-weight:700;margin-right:8px}
+pre{white-space:pre-wrap;word-wrap:break-word;background:var(--code);border-radius:14px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;margin:10px 0 0;max-height:300px;overflow:auto}
+button{font:inherit;border:0;border-radius:999px;min-height:44px;padding:0 18px;background:var(--accent);color:var(--on);font-weight:600;cursor:pointer;margin-top:10px}
+button.ok{background:var(--soft);color:var(--accent)}
+ul{padding-left:20px}li{margin:4px 0}
+.tag{display:inline-block;background:var(--soft);color:var(--accent);font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Guía de Saul</h1>
+<p class="muted">Tú no usas GitHub, así que trabajas con tu Claude y le mandas los resultados a Levit por WhatsApp. Levit los mete en la app. Cada tarea tiene un prompt listo: toca <b>Copiar prompt</b>, pégalo en tu Claude y revisa lo que te responde.</p>
+
+<div class="card">
+<h2>Cómo trabajar</h2>
+<ul>
+<li>Hazlas en orden o la que quieras; son independientes.</li>
+<li>Lee lo que te devuelva tu Claude. Quita lo que no te guste y cambia lo que haga falta.</li>
+<li>Manda el resultado final a Levit <b>tal como quedó</b>, sin cambiar el formato.</li>
+<li>No tienes que tocar código ni GitHub.</li>
+</ul>
+</div>
+
+<div id="tareas"></div>
+</div>
+
+<script>
+const CONTEXTO=`Contexto: estoy ayudando a armar una app para el viaje de 12 amigos de la iglesia a un resort en Puerto Plata (República Dominicana) del viernes 18 al domingo 20 de diciembre de 2026. Les decimos "los 12 Apostofres". El tono es de relajo sano, cristiano, dominicano y sin humillar a nadie. La app lleva puntos: participar suma, pasar de una actividad resta, y las multas restan.
+Reglamento: los 5 ceros (0 emborrachadera, 0 loquera, 0 desaparecedera de parejas, 0 amargadera, 0 resentirse y apartarse). Principios: se disfruta lo que se pagó; puntualidad en el desayuno a las 8:00; la prédica dura 20 minutos; la mayoría decide y todos lo hacen; la amenaza de mojar es solo simbólica y nunca se obliga ni se dañan pertenencias; se aprovechan los snacks; el frío no es excusa; el ¡UH, UH! es oficial. Los 12: Weedson, Levit, Saul, Yenely, Trini, Dionelys, Kelvin, Ricardo, Jason, Randy, Jesús David y Amilka.`;
+
+const TAREAS=[
+{t:'Retos nuevos',d:'Los retos salen al azar con la app y quien cumple gana 10 puntos; quien se raja pierde 5. Hoy hay 28 retos.',
+ p:`${'${C}'}\n\nTarea: escríbeme 40 retos nuevos para el viaje. Cada reto es una sola frase que se pueda cumplir en el resort en menos de 15 minutos, sin dinero, sin peligro, sin ofender a nadie ni obligar a mojarse o tocar a otra persona. Mezcla: retos de chistes, de servir a los demás, de fotos y videos para el vlog, de oración o gratitud, de actuación y de ejercicio suave. Evita repetir: "saluda a un desconocido", "baila merengue en la piscina", "cuenta un chiste malo".\nFormato de salida: solo una lista numerada, un reto por línea, sin explicaciones.`},
+{t:'Multas',d:'Las multas restan puntos. Cada una debe encajar en uno de los 5 ceros o en un principio.',
+ p:`${'${C}'}\n\nTarea: escríbeme 25 multas divertidas, cada una de una sola línea, que rompan el reglamento (los 5 ceros o los 8 principios). Para cada multa dime cuántos puntos resta: 5 si es falta del reglamento, 2 si es una falta leve de actividad. Ejemplos del estilo: "Llegó tarde a la comida", "Se hizo el dormido".\nFormato de salida: una línea por multa así: Texto de la multa | 5`},
+{t:'Penitencias para la ruleta',d:'Una penitencia nunca se impone: la persona la cumple o paga puntos. Hoy hay unas 8.',
+ p:`${'${C}'}\n\nTarea: escríbeme 25 penitencias para una ruleta. Cada una debe ser una acción corta, graciosa y cumplible en el resort (cantar un coro, dar los buenos días a todos, ser camarógrafo, servir jugos, etc.). Nada que moje a alguien a la fuerza, que dañe pertenencias, que cueste dinero que no tengamos ni que avergüence de verdad.\nFormato de salida: una lista numerada, una penitencia por línea.`},
+{t:'Palabras del Impostor',d:'En el Impostor todos reciben la misma palabra menos uno. Hoy hay 5 categorías con 12 palabras cada una.',
+ p:`${'${C}'}\n\nTarea: crea 3 categorías nuevas para el juego del Impostor, con 12 palabras cada una: (1) "Puerto Plata y el Caribe", (2) "Juegos de mesa y de cartas", (3) "Música cristiana y dominicana". Las palabras deben ser cosas concretas que todos conozcan, de una a tres palabras, y lo bastante parecidas entre sí para que el impostor pueda disimular.\nFormato de salida: Nombre de la categoría: palabra1, palabra2, palabra3, ...`},
+{t:'Frases para los avisos',d:'La app mandará avisos al teléfono. Mientras más cortos y con sabor, mejor.',
+ p:`${'${C}'}\n\nTarea: escríbeme frases cortas (máximo 90 caracteres cada una) para notificaciones de la app. Necesito: 6 para recordar cada mañana "¿ya reservaron la cena?", 6 para avisar "hay una votación nueva", 6 para "alguien te escribió en el chat", 6 para recordar el desayuno de las 8:00 y 6 para cuando alguien gana o pierde puntos. Tono dominicano, relajado y cristiano.\nFormato de salida: cinco grupos, con el nombre del grupo y una frase por línea.`}
+];
+
+const PRUEBA=`1. Abre el enlace que te pase Levit en tu teléfono (te lo mando cuando esté listo).
+2. Escoge tu nombre cuando la app lo pregunte.
+3. Ve a Hoy, toca "Sáb 19" y marca "Participé" en dos actividades.
+4. En Votar, crea una votación con dos opciones y vota.
+5. En Ruleta, gira una vez.
+6. En Retos, saca un reto y márcalo como cumplido.
+7. Entra al Reglamento desde Hoy y lee los 8 principios.
+8. Anota todo lo que se vea feo, se trabe, no se entienda o te parezca fuera de lugar.`;
+
+const PROMPT_PRUEBA=`Voy a probar una app web en mi teléfono. Te voy a pegar lo que vea y quiero que me ayudes a redactar un reporte claro para el programador, con: qué hice, qué esperaba, qué pasó y, si puedes, qué pantalla era. Usa estos pasos como guía y pregúntame uno por uno qué vi:\n${PRUEBA}`;
+
+const cont=document.getElementById('tareas');
+const all=TAREAS.map(x=>({t:x.t,d:x.d,p:x.p.replace('${C}',CONTEXTO)}));
+all.push({t:'Probar la app en tu teléfono',d:'Cuando Levit te pase el enlace. Tu Claude te ayuda a escribir el reporte.',p:PROMPT_PRUEBA,extra:PRUEBA});
+all.forEach((x,i)=>{
+  const c=document.createElement('div');c.className='card';
+  const h=document.createElement('h2');h.innerHTML='<span class="n">'+(i+1)+'</span>';h.append(x.t);
+  const d=document.createElement('p');d.className='muted';d.textContent=x.d;
+  const pre=document.createElement('pre');pre.textContent=x.p;
+  const b=document.createElement('button');b.type='button';b.textContent='Copiar prompt';
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(x.p)}catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy')}b.textContent='Copiado ✓';b.className='ok';setTimeout(()=>{b.textContent='Copiar prompt';b.className=''},2000)};
+  c.append(h,d,pre,b);cont.append(c);
+});
+</script>
+</body>
+</html>
