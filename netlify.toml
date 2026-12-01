@@ -1,0 +1,13 @@
+# Netlify publica la rama main. La página principal es la app.
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/"
+  to = "/Los-12-Apostofres.html"
+  status = 200
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
