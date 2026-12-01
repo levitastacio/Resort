@@ -19,8 +19,10 @@ Rama de trabajo personal de **Levit**. Copia inicial de `main` (Los 12 Apóstole
 - [x] Feed: cámara propia, historias de 2 h (15 por día), publicaciones (10 en total), me gusta, comentarios, álbum y descarga .zip.
 - [x] Foto de perfil, recordar quién eres (`?yo=levit`, cookie y almacenamiento), modo teléfono compartido.
 - [x] Instalable (PWA) y sin internet: `manifest.webmanifest`, `sw.js`, cola de cambios (Outbox).
-- [ ] Chat entre los 12 (Supabase Realtime).
-- [ ] Notificaciones push y recordatorio de reserva cada mañana.
+- [x] Conectada a Supabase (proyecto de Saul): datos compartidos en vivo, fotos en Storage, chat, votos secretos con `conteos`, entrada con llave personal (`?k=`) o código del grupo, cola sin internet.
+- [x] Avisos al teléfono: Service Worker y suscripción listos; la app llama a la función `notificar`.
+- [ ] Pendiente de Saul: CORS en las respuestas de `notificar`, función `modo_compartido`, avisos programados (reserva, actividades).
+- [ ] Publicar en Netlify desde `main`.
 - [ ] Migrar los datos compartidos a Supabase y publicar en Netlify desde `main`.
 
 ## Archivos

@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Apostofres">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -309,6 +310,14 @@ img.th{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var
 .nav button.center{position:relative}
 .nav button.center.dot::after{content:"";position:absolute;top:10px;right:calc(50% - 30px);width:12px;height:12px;border-radius:50%;background:var(--coral);border:2px solid var(--surface)}
 .toast{z-index:90}
+.chathead{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.chatlist{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:85%}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.mb{background:var(--surface);border-radius:18px;padding:8px 12px;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.msg.me .mb{background:var(--accent);color:var(--on-accent)}
+.msg.me .muted{color:inherit;opacity:.8}
+#chat .cmbar{background:var(--surface)}
 
 @media (max-width:420px){
   .now{grid-template-columns:1fr}
@@ -452,7 +461,7 @@ img.th{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var
 
   <!-- FEED -->
   <section class="view" id="v-feed" data-view="feed" hidden>
-    <div class="sec-h"><h2>Feed</h2><button class="btn sm" data-fa="notif-open" id="notif-btn">Actividad</button></div>
+    <div class="sec-h"><h2>Feed</h2><span class="row"><button class="btn sm" data-fa="chat-open" id="chat-btn">Chat</button><button class="btn sm" data-fa="notif-open" id="notif-btn">Actividad</button></span></div>
     <div class="seg" id="feed-seg"><button data-fs="feed" class="on">Feed</button><button data-fs="album">Álbum</button></div>
     <div id="feed-main" class="stack">
       <div id="stories" class="stories"></div>
@@ -581,6 +590,8 @@ img.th{width:52px;height:52px;border-radius:12px;object-fit:cover;background:var
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="ovl light" id="chat" hidden><div class="chathead"><button class="ib" data-fa="chat-close" aria-label="Cerrar el chat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><b>Chat de los 12</b></div><div id="chat-list" class="chatlist"></div><form id="f-chat" class="cmbar" autocomplete="off"><input type="text" id="chat-in" maxlength="500" placeholder="Escribe un mensaje…" aria-label="Mensaje"><button class="cmpub" type="submit">Enviar</button></form></div>
+<div class="ovl light" id="gate" hidden><div class="compin"><h2 style="font-size:26px;margin-top:20px">Entrar a la app</h2><p class="muted" style="margin:0">Pídele a Levit tu enlace personal. Si lo perdiste, usa el código del grupo y escoge tu nombre.</p><form class="stack" autocomplete="off"><label class="fl">Código del grupo<input type="text" maxlength="12" placeholder="Código" aria-label="Código del grupo" style="text-transform:uppercase"></label><label class="fl">Quién eres<select aria-label="Tu nombre"></select></label><div class="err" style="color:var(--bad);min-height:1.2em" role="alert"></div><button class="btn primary" type="submit">Entrar</button></form></div></div>
 <div class="ovl" id="cam" hidden></div>
 <div class="ovl light" id="comp" hidden></div>
 <div class="ovl" id="story" hidden></div>
@@ -742,7 +753,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
 /* ---------- Estado ---------- */
 const state={me:null,tab:'hoy',day:today(),mode:'connecting',readOnly:false,
-  agenda:[],props:[],votos:[],retos:[],multas:[],dias:{},ruleta:null,ronda:null,asis:[],uhuh:[],snacks:[],config:null,opciones:[],posts:[],likes:[],coms:[],perfiles:{},shared:false,invs:[],rsvp:[]};
+  agenda:[],props:[],votos:[],retos:[],multas:[],dias:{},ruleta:null,ronda:null,asis:[],uhuh:[],snacks:[],config:null,opciones:[],posts:[],likes:[],coms:[],perfiles:{},shared:false,invs:[],rsvp:[],msgs:[],conteos:{}};
 
 /* ---------- Almacén: compartido (db) o local ---------- */
 const Store={shared:false,db:null,local:{},subs:[]};
@@ -813,10 +824,10 @@ function closePicker(){$('#picker').hidden=true}
 
 function renderFlags(){
   const m=$('#mode');
-  m.className='pill'+(state.mode==='shared'?' live':'');
-  m.textContent=(state.mode==='shared'?'En vivo':state.mode==='local'?'Solo este teléfono':'Conectando…')+(state.shared?' · Teléfono compartido':'');
+  m.className='pill'+(state.mode==='shared'&&(!Cloud.on||(Cloud.rt&&navigator.onLine!==false))?' live':'');
+  m.textContent=(state.mode==='shared'?(Cloud.on&&navigator.onLine===false?'Sin conexión':Cloud.on&&!Cloud.rt?'Conectando…':'En vivo'):state.mode==='local'?'Solo este teléfono':'Conectando…')+(state.shared?' · Teléfono compartido':'');
   $('#ro').hidden=!(state.readOnly&&state.mode==='shared');
-  $('#local').hidden=state.mode!=='local';
+  $('#local').hidden=state.mode!=='local'||Cloud.on;
 }
 
 /* ---------- Pestañas ---------- */
@@ -935,7 +946,12 @@ function decCard(p){
 }
 
 function votesFor(pid){return state.votos.filter(v=>v.pid===pid)}
-function tally(p){const c=p.options.map(()=>[]);for(const v of votesFor(p.id)){if(c[v.opt])c[v.opt].push(v.who)}return c}
+function tally(p){
+  const c=p.options.map(()=>[]);for(const v of votesFor(p.id)){if(c[v.opt])c[v.opt].push(v.who)}
+  const k=p.vis==='secreta'&&state.conteos&&state.conteos[p.id];
+  if(k)return c.map((a,i)=>a.concat(Array(Math.max(0,(k[i]||0)-a.length)).fill('?')));
+  return c;
+}
 function renderVotar(){
   const open=state.props.filter(p=>p.status!=='cerrada').sort((a,b)=>(b.at||0)-(a.at||0));
   $('#props-open').innerHTML=open.length?open.map(propCard).join(''):'<div class="empty">No hay votaciones abiertas. Propongan algo abajo: dónde cenar, qué hacer en la tarde, a qué hora salir.</div>';
@@ -944,14 +960,14 @@ function renderVotar(){
 }
 function propCard(p){
   const c=tally(p);const total=c.reduce((s,a)=>s+a.length,0);
-  const voted=new Set(votesFor(p.id).map(v=>v.who));
-  const isOpen=p.status!=='cerrada';const secret=p.vis==='secreta';const held=isOpen&&!!p.hold;
+  const isOpen=p.status!=='cerrada';const secret=p.vis==='secreta';
+  const voted=secret?{size:total}:new Set(votesFor(p.id).map(v=>v.who));const held=isOpen&&!!p.hold;
   const myV=votesFor(p.id).find(v=>v.who===state.me);
   const opts=p.options.map((o,i)=>{
     const n=c[i].length;const pct=total?Math.round(n/total*100):0;
     return '<button class="opt'+(myV&&myV.opt===i?' mine':'')+'" '+(isOpen&&!held?'data-act="vote" data-pid="'+esc(p.id)+'" data-i="'+i+'"':'disabled')+'><span class="fill" style="width:'+pct+'%"></span><span class="lbl">'+esc(o)+'</span>'+(secret?'':'<span class="avs">'+c[i].slice(0,6).map(id=>av(id,'sm')).join('')+'</span>')+'<span class="n">'+n+'</span></button>';
   }).join('');
-  const missing=PEOPLE.filter(x=>!voted.has(x.id)).map(x=>x.name);
+  const missing=secret?[]:PEOPLE.filter(x=>!voted.has(x.id)).map(x=>x.name);
   const canDel=state.me&&(state.me===p.by||isAdmin());
   let foot=(isOpen?'<span class="small muted">Votaron '+voted.size+' de 12'+(missing.length&&missing.length<=5?' · Faltan: '+esc(missing.join(', ')):'')+'</span><span class="row">'+(held?'':'<button class="btn sm" data-act="close" data-pid="'+esc(p.id)+'">Cerrar votación</button>')+(!held&&!p.meta&&state.me&&state.me!==p.by?'<button class="btn sm ghost" data-act="vis-req" data-pid="'+esc(p.id)+'">Pedir votar si es '+(secret?'visible':'secreta')+'</button>':'')+(canDel?'<button class="btn sm ghost danger" data-act="prop-del" data-pid="'+esc(p.id)+'">Borrar</button>':'')+'</span>':'');
   return '<div class="card prop"><div class="row" style="justify-content:space-between;align-items:flex-start"><h3 class="grow">'+esc(p.q)+'</h3><span class="status open">Abierta</span></div><div class="meta">Propuso '+esc(nm(p.by))+' · '+esc(dayLabel(p.day||today()))+(p.time?' · '+esc(fmtT(p.time)):'')+' · '+(secret?'secreta':'visible')+(p.meta?' · sobre otra votación':'')+'</div>'+(held?'<div class="hold" style="margin-top:8px">En espera: primero se vota si esta votación es visible o secreta.</div>':'')+'<div class="opts">'+opts+'</div><div class="foot">'+foot+'</div></div>';
@@ -1133,7 +1149,7 @@ document.addEventListener('click',async e=>{
   const a=el.dataset.act;
   switch(a){
     case 'pick':openPicker();break;
-    case 'be':state.me=el.dataset.id;if(!state.shared){lsSet('apostofres-me',state.me);setCookie('apostofres-me',state.me)}renderMe();closePicker();renderAllViews();toast('Bienvenido, '+nm(state.me));break;
+    case 'be':if(Cloud.on&&!state.shared){toast('Tu enlace ya dice quién eres. Para usar otra persona, activa Teléfono compartido.');break}state.me=el.dataset.id;if(!state.shared){lsSet('apostofres-me',state.me);setCookie('apostofres-me',state.me)}renderMe();closePicker();renderAllViews();toast('Bienvenido, '+nm(state.me));break;
     case 'day':{const d=parseDay(state.day);d.setDate(d.getDate()+Number(el.dataset.d));state.day=ymd(d);renderHoy();break}
     case 'ag-del':if(!armed(el))return;await w(()=>S.del('agenda/'+el.dataset.id));break;
     case 'check':{
@@ -1163,6 +1179,7 @@ document.addEventListener('click',async e=>{
       const p=state.props.find(x=>x.id===el.dataset.pid);if(!p)return;
       const c=tally(p);if(!c.some(x=>x.length))return toast('Nadie ha votado todavía');
       const ok=await w(()=>S.update('propuestas/'+p.id,{status:'cerrada',closedAt:Date.now(),closedBy:state.me||''}));
+      if(ok&&!p.meta){const wn0=winOf(p);notify('todos','Se cerró una votación',p.q+(wn0?' · Ganó: '+wn0.text:''))}
       if(ok&&p.meta&&p.target){
         const wn=winOf(p);const tgt=state.props.find(x=>x.id===p.target);
         const vis=wn?(wn.i===0?'visible':'secreta'):(tgt&&tgt.vis)||'visible';
@@ -1197,7 +1214,7 @@ document.addEventListener('click',async e=>{
       if(!needMe())return;const who=$('#rt-who').value||pick(PEOPLE).id;
       const used=new Set(state.retos.filter(r=>r.status==='pendiente').map(r=>r.reto));
       const pool=RETOS.filter(r=>!used.has(r));const reto=pick(pool.length?pool:RETOS);
-      await w(()=>S.add('retoslog',{reto,who,status:'pendiente',by:state.me,at:Date.now()}),'Reto para '+nm(who));
+      await w(()=>S.add('retoslog',{reto,who,status:'pendiente',by:state.me,at:Date.now()}),'Reto para '+nm(who));notify(who,'Reto para ti',reto);
       break}
     case 'reto-ok':await w(()=>S.update('retoslog/'+el.dataset.id,{status:'cumplido',doneAt:Date.now(),judge:state.me||''}));break;
     case 'reto-no':await w(()=>S.update('retoslog/'+el.dataset.id,{status:'rajado',doneAt:Date.now(),judge:state.me||''}));break;
@@ -1257,6 +1274,7 @@ $('#f-prop').addEventListener('submit',async e=>{
   if(new Set(options.map(o=>o.toLowerCase())).size!==options.length)return toast('Hay opciones repetidas');
   const ok=await w(()=>S.add('propuestas',{q,options,vis:$('#pr-vis').value||'visible',day:state.day,time:$('#pr-time').value||'',status:'abierta',by:state.me,at:Date.now()}),'Votación lanzada');
   if(ok){
+    notify('todos',nm(state.me)+' propuso una votación',q);
     for(const o of options){const key=normQ(o).replace(/ /g,'-').slice(0,40)||rid();const ex=state.opciones.find(x=>x.id===key);try{await S.set('opciones/'+key,{t:o,uses:((ex&&ex.uses)||0)+1,by:state.me,at:Date.now()})}catch(err){}}
     resetPropForm(null);document.getElementById('props-open').scrollIntoView({behavior:'smooth',block:'start'})}
 });
@@ -1268,7 +1286,7 @@ $('#f-rl').addEventListener('submit',async e=>{
 });
 $('#f-multa').addEventListener('submit',async e=>{
   e.preventDefault();if(!needMe())return;const who=$('#mu-who').value,mu=MULTAS[Number($('#mu-rule').value)]||MULTAS[0];
-  await w(()=>S.add('multas',{who,rule:mu.t,p:mu.p,by:state.me,at:Date.now()}),'Multa para '+nm(who)+': −'+mu.p);
+  await w(()=>S.add('multas',{who,rule:mu.t,p:mu.p,by:state.me,at:Date.now()}),'Multa para '+nm(who)+': −'+mu.p);notify(who,'Te pusieron una multa',mu.t+' (−'+mu.p+')');
 });
 document.addEventListener('change',async e=>{
   const el=e.target.closest('[data-change]');if(!el)return;const k=el.dataset.change,v=el.value;
@@ -1299,7 +1317,7 @@ const Outbox={q:[],load(){try{this.q=JSON.parse(lsGet('apostofres-outbox')||'[]'
 ['add','set','update','del'].forEach(k=>{const f=S[k];S[k]=(a,b)=>{Outbox.push(k,a);return f(a,b)}});
 function renderNet(){
   const n=$('#net');if(!n)return;const off=navigator.onLine===false;
-  n.hidden=!off;if(off)n.textContent='Sin conexión: todo se guarda en tu teléfono'+(Outbox.q.length?' ('+Outbox.q.length+' cambios por subir)':'')+' y se sube solo al volver.';
+  const cnt=(typeof Cloud!=='undefined'&&Cloud.on)?Cloud.q.length:Outbox.q.length;n.hidden=!off&&!(Cloud.on&&cnt>5);if(off)n.textContent='Sin conexión: todo se guarda en tu teléfono'+(cnt?' ('+cnt+' cambios por subir)':'')+' y se sube solo al volver.';else if(Cloud.on&&cnt>5)n.textContent='Subiendo '+cnt+' cambios…';
 }
 
 /* ---------- Imágenes ---------- */
@@ -1311,7 +1329,7 @@ const Img=(()=>{const mem=new Map();let dbp=null;
     async del(id){mem.delete(id);try{const db=await open();db.transaction('i','readwrite').objectStore('i').delete(id)}catch(e){}}
   }})();
 const urlCache=new Map();
-async function imgUrl(id){if(!id)return '';if(urlCache.has(id))return urlCache.get(id);const b=await Img.get(id);if(!b)return '';const u=URL.createObjectURL(b);urlCache.set(id,u);return u}
+async function imgUrl(id){if(!id)return '';if(urlCache.has(id))return urlCache.get(id);const b=await Img.get(id);let u='';if(b)u=URL.createObjectURL(b);else if(Cloud.on&&String(id).includes('/'))u=pubUrl(id);if(u)urlCache.set(id,u);return u}
 function hydrate(root){(root||document).querySelectorAll('img[data-img]').forEach(async im=>{const id=im.dataset.img;if(!id||im.dataset.ok===id)return;const u=await imgUrl(id);if(u){im.src=u;im.dataset.ok=id}})}
 function shrink(src,max,square){
   const w0=src.videoWidth||src.naturalWidth||src.width,h0=src.videoHeight||src.naturalHeight||src.height;
@@ -1388,7 +1406,7 @@ async function invSend(){
   if(!needMe())return;const text=$('#iv-text').value.trim();if(!text)return toast('Escribe qué vas a hacer');
   const id=rid();const at=Date.now();
   const ok=await w(()=>S.set('invs/'+id,{who:state.me,text,place:$('#iv-place').value.trim(),time:$('#iv-time').value||'',day:today(),at}),'Invitación enviada');
-  if(ok){try{await S.set('rsvp/'+id+'_'+state.me,{inv:id,who:state.me,v:'voy',at})}catch(e){}Sheet.close();setTab('feed');feedMode='feed';renderFeed();window.scrollTo({top:0,behavior:'smooth'})}
+  if(ok){notify('todos',nm(state.me)+' invita',text+(($('#iv-place')||{}).value?' ('+$('#iv-place').value+')':''));try{await S.set('rsvp/'+id+'_'+state.me,{inv:id,who:state.me,v:'voy',at})}catch(e){}Sheet.close();setTab('feed');feedMode='feed';renderFeed();window.scrollTo({top:0,behavior:'smooth'})}
 }
 function postCard(p){
   const L=likesOf(p.id),C=comsOf(p.id),top=C.filter(c=>!c.parent);const mine=L.some(l=>l.who===state.me);
@@ -1405,7 +1423,8 @@ function postCard(p){
 }
 async function toggleLike(target,forceOn){
   if(!needMe())return;const id=target+'_'+state.me;const ex=state.likes.find(l=>l.id===id);
-  if(ex){if(forceOn)return;await w(()=>S.del('likes/'+id))}else await w(()=>S.set('likes/'+id,{target,who:state.me,at:Date.now()}));
+  if(ex){if(forceOn)return;await w(()=>S.del('likes/'+id))}
+  else{const ok=await w(()=>S.set('likes/'+id,{target,who:state.me,at:Date.now()}));if(ok){const it=state.posts.find(x=>x.id===target)||state.invs.find(x=>x.id===target)||state.coms.find(x=>x.id===target);if(it&&it.who)notify(it.who,'Te dieron me gusta',nm(state.me)+' le dio me gusta a '+(it.text&&!it.target?'tu invitación':it.target?'tu comentario':'tu foto'))}}
 }
 
 /* ---------- Historias ---------- */
@@ -1498,9 +1517,9 @@ async function composeSend(){
   if(!needMe())return;const kind=$('#cp-kind').value;const act=$('#cp-act').value;const cap=$('#cp-cap').value.trim();
   if(kind==='post'&&myPosts().length>=LIM_POST)return toast('Llegaste al límite de publicaciones');
   if(kind==='story'&&myStoriesToday()>=LIM_STORY)return toast('Llegaste al límite de historias de hoy');
-  const id=rid();const img='img-'+id;await Img.put(img,shot.blob);
+  const id=rid();const img=state.me+'/img-'+id+(shot.blob.type==='image/jpeg'?'.jpg':'.webp');await Media.put(img,shot.blob);
   const ok=await w(()=>S.set('posts/'+id,{who:state.me,at:shot.at,day:ymd(new Date(shot.at)),kind,act,cap:kind==='post'?cap:'',img,wd:shot.wd,ht:shot.ht}),kind==='story'?'Historia publicada':'Publicado');
-  if(ok){shot=null;$('#comp').hidden=true;$('#comp').innerHTML='';setTab('feed');feedMode='feed';renderFeed();window.scrollTo({top:0,behavior:'smooth'})}
+  if(ok){notify('todos',nm(state.me)+(kind==='story'?' subió una historia':' subió una foto'),act||cap||'Míralo en el Feed');shot=null;$('#comp').hidden=true;$('#comp').innerHTML='';setTab('feed');feedMode='feed';renderFeed();window.scrollTo({top:0,behavior:'smooth'})}
 }
 
 /* ---------- Borrar ---------- */
@@ -1511,7 +1530,7 @@ function deleteAsk(id){
 async function deletePost(id,keep){
   const p=state.posts.find(x=>x.id===id);if(!p)return;
   if(keep&&isPost(p)){await w(()=>S.update('posts/'+id,{del:'album'}),'Quitada del feed. Sigue en el álbum')}
-  else{const ok=await w(()=>S.del('posts/'+id),'Borrada');if(ok){Img.del(p.img);for(const l of likesOf(id))try{await S.del('likes/'+l.id)}catch(e){}for(const c of comsOf(id))try{await S.del('coms/'+c.id)}catch(e){}}}
+  else{const ok=await w(()=>S.del('posts/'+id),'Borrada');if(ok){Media.del(p.img);for(const l of likesOf(id))try{await S.del('likes/'+l.id)}catch(e){}for(const c of comsOf(id))try{await S.del('coms/'+c.id)}catch(e){}}}
   Sheet.close();renderFeed();
 }
 
@@ -1536,7 +1555,9 @@ async function commentSend(){
   if(!needMe())return;const inp=$('#cm-in');const text=inp.value.trim();if(!text||!cmTarget)return;
   const parent=cmReply&&cmReply.id||null;const id=rid();
   const ok=await w(()=>S.set('coms/'+id,{target:cmTarget,who:state.me,text,parent,at:Date.now()}));
-  if(ok){inp.value='';cmReply=null;$('#cm-go').disabled=true;inp.placeholder='Añade un comentario…'}
+  if(ok){const it=state.posts.find(x=>x.id===cmTarget)||state.invs.find(x=>x.id===cmTarget);const par=parent&&state.coms.find(x=>x.id===parent);
+    [it&&it.who,par&&par.who].forEach(t=>{if(t)notify(t,nm(state.me)+' comentó',text)});
+    inp.value='';cmReply=null;$('#cm-go').disabled=true;inp.placeholder='Añade un comentario…'}
 }
 
 /* ---------- Álbum ---------- */
@@ -1571,7 +1592,7 @@ async function makeZip(files){
 }
 async function zipPosts(list,name){
   if(!list.length)return toast('No hay fotos para descargar');toast('Preparando descarga…');
-  const files=[];for(let i=0;i<list.length;i++){const b=await Img.get(list[i].img);if(b)files.push({name:fname(list[i],i),blob:b})}
+  const files=[];for(let i=0;i<list.length;i++){const b=await Img.blob(list[i].img);if(b)files.push({name:fname(list[i],i),blob:b})}
   if(!files.length)return toast('Las fotos aún no están en este teléfono');
   saveBlob(await makeZip(files),name);
 }
@@ -1627,16 +1648,18 @@ document.addEventListener('click',async e=>{
     case 'story-prev':SV.i=Math.max(0,SV.i-1);storyShow();break;
     case 'story-like':toggleLike(id);storyShow();break;
     case 'lb-open':lightbox(id);break;
-    case 'dl':{const p=state.posts.find(x=>x.id===id);const b=p&&await Img.get(p.img);if(b)saveBlob(b,fname(p,0));else toast('La foto no está en este teléfono');break}
+    case 'dl':{const p=state.posts.find(x=>x.id===id);const b=p&&await Img.blob(p.img);if(b)saveBlob(b,fname(p,0));else toast('La foto no está en este teléfono');break}
     case 'zip-all':zipPosts(albumItems(),'album-los-12-apostofres.zip');break;
     case 'zip-day':zipPosts(albumItems().filter(p=>p.day===el.dataset.d),'album-'+el.dataset.d+'.zip');break;
     case 'notif-open':notifOpen();break;
-    case 'push-on':{try{const r=await Notification.requestPermission();lsSet('apostofres-avisos',r);toast(r==='granted'?'Avisos permitidos. Se completan al conectar el servidor.':'No se permitieron los avisos')}catch(err){toast('Este navegador no permite avisos')}break}
+    case 'push-on':enablePush();break
     case 'pf-pick':$('#pf-file').click();break;
     case 'inv-open':invOpen();break;
+    case 'chat-open':chatOpen();break;
+    case 'chat-close':$('#chat').hidden=true;renderChat();break;
     case 'rsvp':{
       if(!needMe())return;const rid2=id+'_'+state.me;const ex=state.rsvp.find(r=>r.id===rid2);const v=el.dataset.v;
-      if(ex&&ex.v===v)await w(()=>S.del('rsvp/'+rid2));else await w(()=>S.set('rsvp/'+rid2,{inv:id,who:state.me,v,at:Date.now()}),v==='voy'?'Dijiste que vas':'Avisaste que no puedes');
+      if(ex&&ex.v===v)await w(()=>S.del('rsvp/'+rid2));else{const okr=await w(()=>S.set('rsvp/'+rid2,{inv:id,who:state.me,v,at:Date.now()}),v==='voy'?'Dijiste que vas':'Avisaste que no puedes');const iv=state.invs.find(x=>x.id===id);if(okr&&v==='voy'&&iv)notify(iv.who,nm(state.me)+' va a tu invitación',iv.text)}
       break}
     case 'inv-del':{if(!armed(el))return;const ok=await w(()=>S.del('invs/'+id),'Invitación cancelada');if(ok){for(const r of state.rsvp.filter(x=>x.inv===id))try{await S.del('rsvp/'+r.id)}catch(e){}for(const c of comsOf(id))try{await S.del('coms/'+c.id)}catch(e){}}break}
   }
@@ -1646,6 +1669,7 @@ document.addEventListener('submit',async e=>{
   const f=e.target;
   if(f.id==='f-comp'){e.preventDefault();composeSend()}
   else if(f.id==='f-inv'){e.preventDefault();invSend()}
+  else if(f.id==='f-chat'){e.preventDefault();chatSend()}
   else if(f.id==='f-cm'){e.preventDefault();commentSend()}
   else if(f.dataset&&f.dataset.faForm==='story-rep'){
     e.preventDefault();if(!needMe())return;const inp=f.querySelector('input');const text=inp.value.trim();if(!text)return;
@@ -1659,10 +1683,187 @@ document.addEventListener('change',async e=>{
   else if(t.id==='iv-tpl'){if(t.value){$('#iv-text').value=t.value}}
   else if(t.id==='pf-file'&&t.files&&t.files[0]){await setProfilePhoto(t.files[0]);t.value=''}
   else if(t.id==='cam-file'&&t.files&&t.files[0]){const bm=await fileToBitmap(t.files[0]);await camTake(bm)}
-  else if(t.id==='sh-toggle'){state.shared=t.checked;lsSet('apostofres-shared',t.checked?'1':'0');if(t.checked){lsSet('apostofres-me','');state.me=null}renderMe();renderFlags();renderAllViews();toast(t.checked?'Teléfono compartido: preguntaré quién eres en cada acción':'Modo normal: este teléfono es tuyo')}
+  else if(t.id==='sh-toggle'){state.shared=t.checked;lsSet('apostofres-shared',t.checked?'1':'0');if(t.checked){lsSet('apostofres-me','');state.me=null}renderMe();renderFlags();renderAllViews();toast(t.checked?'Teléfono compartido: preguntaré quién eres en cada acción':'Modo normal: este teléfono es tuyo');if(Cloud.on&&t.checked){try{const r=await Cloud.sb.rpc('modo_compartido',{activo:true});if(r.error)toast('Para que el teléfono compartido guarde por cada persona, Saul tiene que habilitarlo en Supabase')}catch(err){}}}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')Sheet.close()});
 window.addEventListener('online',renderNet);window.addEventListener('offline',renderNet);
+
+
+/* ====================================================================
+   NUBE: Supabase (datos compartidos, fotos, chat y avisos) con cola para cuando no hay internet.
+   El almacén local (Store.local) sirve de copia en el teléfono. Cada cambio se aplica aquí al instante
+   y se anota en la cola Cloud.q; la cola se sube sola cuando hay conexión.
+   ==================================================================== */
+const SB_URL='https://tmhnpjvcfsxmcsxchzow.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRtaG5wanZjZnN4bWNzeGNoem93Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDc3NzQsImV4cCI6MjExMTcyMzc3NH0.VVjM1EiNyDloIIX93w_czfzOhoq6apgFPHnebiJaE04'; // clave pública (anon): es segura porque las reglas RLS protegen los datos
+const VAPID_PUB='BD4Ml3-_ZolkMqyMPztBpTD6xNvnnBlgiaEc8MWMJH-00m5zCK1UteUDP61zndVReb6HouslU-PhnX0Hw2vFMZ0';
+const Cloud={sb:null,on:false,rt:false,q:[],pend:new Set(),busy:false};
+const urlParam=k=>{try{return new URLSearchParams(location.search).get(k)}catch(e){return null}};
+const docKey=(c,i)=>c+'/'+i;
+const splitPath=p=>{const i=p.indexOf('/');return [p.slice(0,i),p.slice(i+1)]};
+const pubUrl=path=>SB_URL+'/storage/v1/object/public/fotos/'+String(path).split('/').map(encodeURIComponent).join('/');
+function qSave(){lsSet('apostofres-q',JSON.stringify(Cloud.q));Cloud.pend=new Set(Cloud.q.filter(o=>o.col).map(o=>docKey(o.col,o.id)));renderNet()}
+function qPush(op){
+  if(op.col)Cloud.q=Cloud.q.filter(o=>!(o.col===op.col&&o.id===op.id&&(o.t==='up'||o.t==='del')));
+  Cloud.q.push(Object.assign({qid:rid(),at:Date.now()},op));qSave();flush();
+}
+const Media={
+  async put(path,blob){await Img.put(path,blob);if(Cloud.on){Cloud.q.push({qid:rid(),t:'img',at:Date.now(),path});qSave()}},
+  async del(path){await Img.del(path);if(Cloud.on&&path&&String(path).includes('/')){Cloud.q.push({qid:rid(),t:'imgdel',at:Date.now(),path});qSave();flush()}}
+};
+Img.blob=async path=>{
+  const b=await Img.get(path);if(b)return b;
+  if(Cloud.on&&path&&String(path).includes('/')){try{const r=await fetch(pubUrl(path));if(r.ok)return await r.blob()}catch(e){}}
+  return null;
+};
+function installCloudS(){
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  S.set=(path,data)=>{const [c,i]=splitPath(path);const d=clone(data);Store.local[path]=d;emitLocal();qPush({t:'up',col:c,id:i,data:d});return Promise.resolve()};
+  S.add=(col,data)=>S.set(col+'/'+rid(),data);
+  S.update=(path,patch)=>S.set(path,merge(clone(Store.local[path]||{}),clone(patch)));
+  S.del=path=>{const [c,i]=splitPath(path);delete Store.local[path];emitLocal();qPush({t:'del',col:c,id:i});return Promise.resolve()};
+}
+const isNet=e=>{const m=String((e&&e.message)||'');return navigator.onLine===false||/failed to fetch|networkerror|load failed|network request|timeout|fetch failed/i.test(m)||(e&&Number(e.status)>=500)||(e&&Number(e.status)===401)||(e&&e.code==='PGRST301')};
+async function runOp(op){
+  const sb=Cloud.sb;let r;
+  if(op.t==='up'){r=await sb.from('docs').upsert({col:op.col,id:op.id,data:op.data},{onConflict:'col,id'})}
+  else if(op.t==='del'){r=await sb.from('docs').delete().eq('col',op.col).eq('id',op.id)}
+  else if(op.t==='img'){const b=await Img.get(op.path);if(!b)return;r=await sb.storage.from('fotos').upload(op.path,b,{contentType:b.type||'image/webp',upsert:false});if(r.error&&/already exists|duplicate/i.test(r.error.message||''))r={}}
+  else if(op.t==='imgdel'){r=await sb.storage.from('fotos').remove([op.path])}
+  else if(op.t==='notif'){r=await sb.functions.invoke('notificar',{body:op.body})}
+  if(r&&r.error)throw r.error;
+}
+function permFail(op,msg){
+  const limit=/^LIMITE_/.test(msg);const nice=msg.replace(/^LIMITE_[A-Z]+:\s*/,'');
+  if(op.t==='up'){
+    delete Store.local[docKey(op.col,op.id)];emitLocal();
+    if(op.col==='posts'&&op.data&&op.data.img)Cloud.q.push({qid:rid(),t:'imgdel',at:Date.now(),path:op.data.img});
+  }
+  if(op.t!=='notif'&&op.t!=='imgdel')toast(limit?nice:'No se pudo guardar: '+nice.slice(0,90));
+}
+async function flush(){
+  if(Cloud.busy||!Cloud.on||!Cloud.sb||navigator.onLine===false)return;Cloud.busy=true;
+  try{
+    while(Cloud.q.length){
+      const op=Cloud.q[0];
+      try{await runOp(op)}
+      catch(e){if(op.t!=='notif'&&isNet(e))break;permFail(op,String((e&&e.message)||e))}
+      Cloud.q.shift();qSave();
+    }
+  }finally{Cloud.busy=false}
+  if(!Cloud.q.length)cloudPull().catch(()=>{});
+}
+async function cloudPull(){
+  if(!Cloud.on||navigator.onLine===false)return;
+  const rows=[];let from=0;const step=1000;
+  for(;;){const r=await Cloud.sb.from('docs').select('col,id,data').range(from,from+step-1);if(r.error)throw r.error;rows.push(...r.data);if(r.data.length<step)break;from+=step}
+  const seen=new Set();
+  rows.forEach(r=>{const k=docKey(r.col,r.id);seen.add(k);if(!Cloud.pend.has(k))Store.local[k]=r.data});
+  Object.keys(Store.local).forEach(k=>{if(k.indexOf('/')>0&&!seen.has(k)&&!Cloud.pend.has(k))delete Store.local[k]});
+  emitLocal();
+}
+function cloudSubscribe(){
+  Cloud.ch=Cloud.sb.channel('docs-all').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{
+    const r=p.eventType==='DELETE'?p.old:p.new;if(!r||!r.col)return;const k=docKey(r.col,r.id);if(Cloud.pend.has(k))return;
+    if(p.eventType==='DELETE')delete Store.local[k];else Store.local[k]=p.new.data;
+    emitLocal();
+  }).subscribe(st=>{Cloud.rt=(st==='SUBSCRIBED');renderFlags();if(Cloud.rt)cloudPull().catch(()=>{})});
+}
+async function refreshConteos(){
+  if(!Cloud.on||navigator.onLine===false)return;
+  const secs=state.props.filter(p=>p.vis==='secreta');if(!secs.length)return;let ch=false;
+  for(const p of secs){try{const r=await Cloud.sb.rpc('conteos',{propuesta_id:p.id});if(r.data){const a=new Array(p.options.length).fill(0);r.data.forEach(x=>{a[x.opcion]=Number(x.votos)});if(JSON.stringify(a)!==JSON.stringify(state.conteos[p.id])){state.conteos[p.id]=a;ch=true}}}catch(e){}}
+  if(ch){renderVotar();renderFeed();renderDecisiones()}
+}
+
+/* ---------- Entrada: llave personal o código del grupo ---------- */
+async function cloudLogin(){
+  const sb=Cloud.sb;
+  const s=await sb.auth.getSession();
+  if(!s.data.session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error}
+  const k=urlParam('k')||lsGet('apostofres-k');const urlK=!!urlParam('k');
+  if(urlK){const e=await sb.rpc('entrar',{llave:k});if(e.error){if(isNet(e.error))throw e.error;toast('Ese enlace no sirve. Pídele uno nuevo a Levit.')}else{lsSet('apostofres-k',k);return e.data}}
+  const m=await sb.rpc('mi_persona');if(m.error&&isNet(m.error))throw m.error;
+  if(m.data)return m.data;
+  if(k&&!urlK){const e=await sb.rpc('entrar',{llave:k});if(!e.error){return e.data}}
+  return null;
+}
+function gate(){
+  return new Promise(res=>{
+    const g=$('#gate');g.hidden=false;const sel=g.querySelector('select');
+    sel.innerHTML=PEOPLE.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
+    g.querySelector('form').onsubmit=async e=>{
+      e.preventDefault();const err=g.querySelector('.err');err.textContent='';
+      const r=await Cloud.sb.rpc('entrar',{codigo_grupo:g.querySelector('input').value.trim(),persona_pedida:sel.value});
+      if(r.error){err.textContent=(r.error.message||'').replace(/^ACCESO_INVALIDO:\s*/,'')||'No se pudo entrar';return}
+      g.hidden=true;res(r.data);
+    };
+  });
+}
+async function cloudBoot(){
+  if(!window.supabase||!window.supabase.createClient)return false;
+  Cloud.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  loadLocal();
+  if(lsGet('apostofres-cloud')!=='1'){Store.local={};saveLocal();lsSet('apostofres-cloud','1')}
+  try{Cloud.q=JSON.parse(lsGet('apostofres-q')||'[]')}catch(e){Cloud.q=[]}
+  Cloud.pend=new Set(Cloud.q.filter(o=>o.col).map(o=>docKey(o.col,o.id)));
+  let who=null,offline=false;
+  try{who=await cloudLogin()}catch(e){offline=true}
+  if(!who&&!offline){Cloud.on=true;who=await gate()}
+  if(!who&&offline)who=lsGet('apostofres-me')||getCookie('apostofres-me');
+  if(!who||!P[who])return false; // sin conexión y sin identidad guardada: se usa el modo local
+  Cloud.on=true;state.mode='shared';installCloudS();
+  if(who&&P[who]){state.me=who;lsSet('apostofres-me',who);setCookie('apostofres-me',who)}
+  const k=lsGet('apostofres-k');
+  if(k){try{const l=document.querySelector('link[rel=manifest]');if(l)l.href='/.netlify/functions/manifest?k='+encodeURIComponent(k)}catch(e){}}
+  return true;
+}
+async function cloudStart(){
+  await cloudPull().catch(()=>{});
+  cloudSubscribe();flush();refreshConteos();
+  setInterval(()=>{if(document.visibilityState==='visible')refreshConteos()},8000);
+  window.addEventListener('online',()=>{flush();cloudPull().catch(()=>{});renderFlags();renderNet()});
+  window.addEventListener('offline',()=>{renderFlags();renderNet()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){flush();cloudPull().catch(()=>{})}});
+}
+
+/* ---------- Avisos al teléfono ---------- */
+function notify(para,titulo,cuerpo){
+  if(!Cloud.on)return;
+  const list=Array.isArray(para)?para:para==='todos'?PEOPLE.map(p=>p.id):[para];
+  const to=[...new Set(list)].filter(i=>i&&i!==state.me&&P[i]);if(!to.length)return;
+  Cloud.q.push({qid:rid(),t:'notif',at:Date.now(),body:{para:to,titulo,cuerpo:String(cuerpo||'').slice(0,120)}});qSave();flush();
+}
+function b64u8(s){const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
+async function enablePush(){
+  try{
+    if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return toast('Este navegador no permite avisos. En iPhone, agrega la app a la pantalla de inicio.');
+    const perm=await Notification.requestPermission();if(perm!=='granted')return toast('No se permitieron los avisos');
+    if(!Cloud.on)return toast('Los avisos se activan cuando la app esté conectada al servidor');
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(VAPID_PUB)});
+    const j=sub.toJSON();
+    const r=await Cloud.sb.from('dispositivos').upsert({persona:state.me,endpoint:sub.endpoint,claves:{p256dh:j.keys.p256dh,auth:j.keys.auth}},{onConflict:'endpoint'});
+    if(r.error)throw r.error;lsSet('apostofres-avisos','1');toast('Avisos activados en este teléfono');
+  }catch(e){toast('No se pudieron activar los avisos')}
+}
+
+/* ---------- Chat ---------- */
+function renderChat(){
+  const box=$('#chat-list');const last=Number(lsGet('apostofres-chat-seen')||0);
+  const n=state.msgs.filter(m=>m.who!==state.me&&(m.at||0)>last).length;
+  const b=$('#chat-btn');if(b)b.textContent=n?'Chat ('+n+')':'Chat';
+  if(!box||$('#chat').hidden)return;
+  const ms=state.msgs.slice().sort((a,b)=>(a.at||0)-(b.at||0)).slice(-200);
+  box.innerHTML=ms.length?ms.map(m=>{const me=m.who===state.me;const d=new Date(m.at||0);return '<div class="msg'+(me?' me':'')+'">'+(me?'':av(m.who,'sm'))+'<div class="mb">'+(me?'':'<b class="small">'+esc(nm(m.who))+'</b>')+'<div>'+esc(m.text)+'</div><span class="small muted">'+esc(fmtT(pad(d.getHours())+':'+pad(d.getMinutes())))+'</span></div></div>'}).join(''):'<div class="empty">Todavía no hay mensajes. Escribe el primero.</div>';
+  box.scrollTop=box.scrollHeight;lsSet('apostofres-chat-seen',String(Date.now()));
+}
+function chatOpen(){if(!needMe())return;$('#chat').hidden=false;lsSet('apostofres-chat-seen',String(Date.now()));renderChat();$('#chat-in').focus()}
+async function chatSend(){
+  if(!needMe())return;const i=$('#chat-in');const text=i.value.trim();if(!text)return;
+  const ok=await w(()=>S.set('mensajes/'+rid(),{who:state.me,text,at:Date.now()}));
+  if(ok){i.value='';notify('todos',nm(state.me)+' en el chat',text)}
+}
 
 /* ---------- Arranque ---------- */
 function renderAllViews(){renderFeed();renderHoy();renderVotar();onRuletaSafe();renderRetos();renderImpostor()}
@@ -1675,6 +1876,7 @@ function subscribeAll(){
   subCol('multas',a=>{state.multas=a;renderRetos()});
   subCol('dias',a=>{state.dias=Object.fromEntries(a.map(d=>[d.id,d]));renderHoy()});
   subCol('perfiles',a=>{state.perfiles=Object.fromEntries(a.map(x=>[x.id,x]));renderMe();renderAllViews()});
+  subCol('mensajes',a=>{state.msgs=a;renderChat();renderFeed()});
   subCol('invs',a=>{state.invs=a;renderFeed()});
   subCol('rsvp',a=>{state.rsvp=a;renderFeed()});
   subCol('posts',a=>{state.posts=a;renderFeed();if(shot&&!$('#comp').hidden)composeRefresh()});
@@ -1690,17 +1892,20 @@ function subscribeAll(){
 }
 async function boot(){
   Outbox.load();loadMe();fillSelects();resetPropForm(null);renderMe();renderFlags();renderNet();
+  let cloudOk=false;try{cloudOk=await cloudBoot()}catch(e){cloudOk=false;Cloud.on=false}
+  if(cloudOk){renderMe();renderFlags()}
   const t=lsGet('apostofres-tab');setTab(t&&document.querySelector('[data-view="'+t+'"]')?t:'hoy');
   renderAllViews();
-  if(!state.me)openPicker();
+  if(!state.me&&!Cloud.on)openPicker();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawWheel);
   window.addEventListener('resize',()=>drawWheel());
   setInterval(()=>{if(state.tab==='hoy')renderHoy();if(state.tab==='feed'&&feedMode==='feed')renderStories();
-    state.posts.filter(x=>x.kind==='story'&&Date.now()-x.at>STORY_MS&&!x.del).forEach(x=>{S.del('posts/'+x.id);Img.del(x.img)})},60000);
+    state.posts.filter(x=>x.kind==='story'&&Date.now()-x.at>STORY_MS&&(x.who===state.me||isAdmin())).forEach(x=>{S.del('posts/'+x.id);Media.del(x.img)})},60000);
   try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   let db=null;
-  try{if(window.claude&&typeof window.claude.use==='function')db=await window.claude.use('db')}catch(e){db=null}
+  if(!Cloud.on){try{if(window.claude&&typeof window.claude.use==='function')db=await window.claude.use('db')}catch(e){db=null}}
+  if(Cloud.on){renderFlags();subscribeAll();cloudStart();return}
   if(db){
     Store.shared=true;Store.db=db;state.mode='shared';
     try{const u=await window.claude.use('user');if(u){const c=await u.can('data.write');if(c===false)state.readOnly=true}}catch(e){}

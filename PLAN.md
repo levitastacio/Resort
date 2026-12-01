@@ -110,3 +110,8 @@ Cada persona recibe un enlace con su llave. Al abrirlo, la app sabe quién es y 
 ## 11. Pendiente de confirmar
 - El máximo de 15 historias lo tomo como 15 por persona y por día.
 - Quién puede ver quién vio una historia.
+
+## 12. Estado de la fase 3 (conexión a Supabase)
+- Hecho: datos compartidos con Realtime, fotos, chat, votos secretos, entrada por llave o código, cola sin internet, Service Worker y suscripción de avisos.
+- La app guarda solo datos públicos (dirección del proyecto, clave anon y VAPID pública). Las llaves personales y el código del grupo no están en el repositorio.
+- Pendiente de Saul: cabeceras CORS en `notificar`, función `modo_compartido`, avisos programados extra.
