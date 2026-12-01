@@ -29,12 +29,32 @@ Barra de abajo (5 botones): **Hoy · Votar · Feed (centro) · Retos · Impostor
 ## 3. Fases (en este orden)
 | Fase | Qué | Quién |
 |---|---|---|
-| 1 | **La app completa, sin Supabase** (modo local, con la capa de datos lista para cambiarla): nueva barra, Votar con la ruleta adentro, reglas de votación, lista de decisiones y aprendizaje, listas desplegables y opciones guardadas, devocional y prédica por votación, foto de perfil, recordar quién eres, cámara, Feed, historias, me gusta y comentarios, álbum. | Claude en `Levit` |
+| 1 | **La app completa, sin Supabase** (modo local, con la capa de datos lista para cambiarla, instalable y con modo sin internet y teléfono compartido): nueva barra, Votar con la ruleta adentro, reglas de votación, lista de decisiones y aprendizaje, listas desplegables y opciones guardadas, devocional y prédica por votación, foto de perfil, recordar quién eres, cámara, Feed, historias, me gusta y comentarios, álbum. | Claude en `Levit` |
 | 2 | **Guía de Saul v2**: todo lo de Supabase con prompts para su Claude (con "Saul el Terco" escondido). Al terminar, Saul le manda a Levit su paquete y le dice lo que le toca. | Claude (escribe la guía) → Saul |
 | 3 | **Conectar Supabase** con lo que entregue Saul, y subir a `Pruebas`. Solo cuando Saul haya terminado. | Claude |
 | 4 | **Pruebas** en los teléfonos de Levit y Saul. Arreglos. | Levit, Saul, Claude |
 | 5 | Pasar a `main` y publicar en **Netlify** (Levit). Mandar a cada quien su enlace personal. | Levit |
 | 6 | Después del viaje: abrir el álbum, descargas y limpieza. | Todos |
+
+## 3b. Modos para poca o ninguna conexión (nuevo)
+Allá puede haber poco internet, así que la app se construye pensando en eso desde la fase 1.
+
+**Sin internet (se actualiza al volver):**
+- Se instala como app (PWA): después de abrirla una vez con internet, abre sin conexión.
+- Todo lo que se haga sin internet se guarda en el teléfono (votos, asistencia, retos, comentarios, fotos ya reducidas) y se sube solo cuando vuelva la conexión.
+- Un aviso arriba muestra "Sin conexión · N cosas por subir".
+- Los datos se guardan como eventos con identificador propio y hora, para que al subirlos de varios teléfonos no se pisen. Los puntos se calculan sumando eventos.
+- Si hay choque (por ejemplo un voto repetido), manda el más reciente. Los límites (10 publicaciones, 15 historias) los revisa el servidor al subir.
+- Una historia subida tarde se cuenta con la hora en que se tomó: si ya pasaron 2 horas, pasa al álbum en vez de aparecer como historia.
+- Lo que sí necesita internet: chat en vivo, avisos al teléfono y ver lo que suben los demás.
+
+**Un solo teléfono (si hace falta):**
+- Interruptor "Teléfono compartido". En ese modo la app pregunta quién eres antes de cada acción (votar, marcar asistencia, dar me gusta) y vuelve a la pantalla de elegir al terminar.
+- Votaciones secretas pasando el teléfono: cada quien vota y la pantalla se tapa antes de pasarlo.
+- Impostor: cada quien toca su nombre, ve su palabra en privado y pasa el teléfono.
+- Todo lo hecho así queda marcado por persona y se sube junto con el resto cuando haya internet.
+
+**Para Saul (Supabase):** identificadores creados por la app (no por el servidor), subidas repetibles sin duplicar, hora de captura de cada foto y reglas de límite al subir.
 
 ## 4. Lo que le toca a Saul (Supabase)
 1. Crear el proyecto gratis y guardar la dirección y la clave pública.
