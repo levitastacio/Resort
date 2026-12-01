@@ -26,16 +26,15 @@ Barra de abajo (5 botones): **Hoy · Votar · Feed (centro) · Retos · Impostor
 - Al terminar el viaje, el Feed pasa a modo álbum y todos pueden ver y descargar todo (lo que cada dueño dejó visible).
 **Acceso:** código del grupo + enlace personal con llave por persona (da acceso e identidad).
 
-## 3. Fases
+## 3. Fases (en este orden)
 | Fase | Qué | Quién |
 |---|---|---|
-| 1 | **Guía de Saul v2**: Supabase completo (tablas, reglas, fotos, tiempo real, avisos, limpieza, que no se pause). Prompts para su Claude. Al terminar, Saul le manda a Levit su paquete. | Claude (escribe la guía) → Saul |
-| 2 | **App sin Supabase** (modo local, con capa de datos lista para cambiarla): nueva barra, Votar+Ruleta, reglas de votación, lista de decisiones, aprendizaje, foto de perfil, cámara y Feed completos con datos locales. | Claude en `Levit` |
-| 3 | **Conectar Supabase** con lo que entregue Saul, y subir a `Pruebas`. | Claude |
+| 1 | **La app completa, sin Supabase** (modo local, con la capa de datos lista para cambiarla): nueva barra, Votar con la ruleta adentro, reglas de votación, lista de decisiones y aprendizaje, listas desplegables y opciones guardadas, devocional y prédica por votación, foto de perfil, recordar quién eres, cámara, Feed, historias, me gusta y comentarios, álbum. | Claude en `Levit` |
+| 2 | **Guía de Saul v2**: todo lo de Supabase con prompts para su Claude (con "Saul el Terco" escondido). Al terminar, Saul le manda a Levit su paquete y le dice lo que le toca. | Claude (escribe la guía) → Saul |
+| 3 | **Conectar Supabase** con lo que entregue Saul, y subir a `Pruebas`. Solo cuando Saul haya terminado. | Claude |
 | 4 | **Pruebas** en los teléfonos de Levit y Saul. Arreglos. | Levit, Saul, Claude |
 | 5 | Pasar a `main` y publicar en **Netlify** (Levit). Mandar a cada quien su enlace personal. | Levit |
 | 6 | Después del viaje: abrir el álbum, descargas y limpieza. | Todos |
-Las fases 1 y 2 van en paralelo: Saul no depende de la app para empezar.
 
 ## 4. Lo que le toca a Saul (Supabase)
 1. Crear el proyecto gratis y guardar la dirección y la clave pública.
