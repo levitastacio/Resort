@@ -218,6 +218,20 @@ ul.plain{list-style:none;margin:0;padding:0}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 30px + env(safe-area-inset-bottom, 0px));z-index:50;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;max-width:min(92vw,480px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 
+
+/* Programa, asistencia, reglamento */
+.att{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.linkcard{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;font-weight:700;font-size:16px;color:var(--ink)}
+.prin{display:flex;gap:14px;align-items:flex-start}
+.prin .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700}
+.prin p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.ptable{display:flex;flex-direction:column;padding-block:6px}
+.ptable div{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ptable div:first-child{border-top:0}
+.ptable b{font-size:18px;font-variant-numeric:tabular-nums}
+.ptable .pos{color:var(--good)}
+.ptable .neg{color:var(--bad)}
+
 @media (max-width:420px){
   .now{grid-template-columns:1fr}
   .ti{grid-template-columns:82px 1fr auto;gap:8px}
@@ -251,7 +265,10 @@ ul.plain{list-style:none;margin:0;padding:0}
       <div class="label" id="day-label"></div>
       <button class="btn sm" data-act="day" data-d="1" aria-label="Día siguiente">›</button>
     </div>
+    <div class="chips" id="trip-chips"></div>
+    <div class="small muted" id="trip-count" hidden></div>
     <div class="now" id="now"></div>
+    <div class="card stack" id="reserva" hidden></div>
 
     <div class="card bd" id="bd"></div>
 
@@ -278,16 +295,9 @@ ul.plain{list-style:none;margin:0;padding:0}
       </form>
     </div>
 
-    <div class="stack">
-      <div class="sec-h"><h2>Los 5 ceros</h2><span class="sub">Del contrato</span></div>
-      <div class="ceros">
-        <span class="cero"><i>0</i>emborrachadera</span>
-        <span class="cero"><i>0</i>loquera</span>
-        <span class="cero"><i>0</i>desaparecedera de parejas</span>
-        <span class="cero"><i>0</i>amargadera</span>
-        <span class="cero"><i>0</i>resentirse y apartarse</span>
-      </div>
-    </div>
+    <div class="card" id="extras"></div>
+
+    <button class="card linkcard" data-act="goreg"><span>Reglamento de los Apostofres<span class="small muted" style="display:block;font-weight:500">Los 5 ceros, los 8 principios y cómo se ganan y pierden puntos</span></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
   </section>
 
   <!-- VOTAR -->
@@ -305,7 +315,8 @@ ul.plain{list-style:none;margin:0;padding:0}
       <div><button class="btn sm ghost" type="button" data-act="pr-add">+ Otra opción</button></div>
       <label class="fl" style="max-width:180px">Hora en el plan (opcional)<input type="time" id="pr-time"></label>
       <p class="small muted" style="margin:0">Se vota para el día que tengas abierto en Hoy: <b id="pr-day"></b></p>
-      <div><button class="btn primary" type="submit">Lanzar votación</button></div>
+      <div class="row"><button class="btn primary" type="submit">Lanzar votación</button><button class="btn" type="button" data-act="pr-ruleta">Decidir con la ruleta</button></div>
+      <p class="small muted" style="margin:0">Lo que la mayoría decide, todos lo hacen. Si no se puede votar, la ruleta decide.</p>
     </form>
 
     <div class="stack">
@@ -317,6 +328,7 @@ ul.plain{list-style:none;margin:0;padding:0}
   <!-- RULETA -->
   <section class="view" id="v-ruleta" data-view="ruleta" hidden>
     <div class="sec-h"><h2>La Ruleta</h2><span class="sub" id="rl-preset"></span></div>
+    <div class="card small muted">Para toda decisión que no se pueda votar: carguen las opciones y que la ruleta mande.</div>
     <div class="wheel-box">
       <div class="pointer" aria-hidden="true"></div>
       <div class="disc"><canvas id="wheel" width="680" height="680" aria-label="Ruleta"></canvas></div>
@@ -363,7 +375,7 @@ ul.plain{list-style:none;margin:0;padding:0}
     </div>
 
     <div class="stack">
-      <div class="sec-h"><h2>Multas</h2><span class="sub">Quien rompa el contrato, −5</span></div>
+      <div class="sec-h"><h2>Multas</h2><span class="sub">Quien rompa el reglamento pierde puntos</span></div>
       <form class="card stack" id="f-multa">
         <div class="row">
           <label class="fl grow">¿Quién?<select id="mu-who"></select></label>
@@ -383,6 +395,7 @@ ul.plain{list-style:none;margin:0;padding:0}
   <!-- IMPOSTOR -->
   <section class="view" id="v-impostor" data-view="impostor" hidden>
     <div class="sec-h"><h2>Impostor</h2><span class="sub">Partida dirigida por el Apostofre del Impostor</span></div>
+    <div class="card stack"><b>¿Jugamos Impostor?</b><span class="small muted">Se decide por votación o por ruleta, como todo.</span><div class="row"><button class="btn primary" data-act="imp-votar">Votar si jugamos</button><button class="btn" data-act="ruleta-preset" data-p="Juegos de la noche" data-why="¿A qué jugamos?">Decidir con la ruleta</button></div></div>
     <div id="imp-me"></div>
     <div class="card small muted" id="imp-how">Cada quien abre la app en su teléfono, toca su tarjeta y mira su palabra sin que nadie vea. Todos tienen la misma palabra menos el impostor. Den pistas por turnos, voten y luego revelen.</div>
 
@@ -396,6 +409,49 @@ ul.plain{list-style:none;margin:0;padding:0}
         <button class="btn primary" data-act="imp-new">Repartir palabras</button>
         <button class="btn" data-act="imp-reveal">Revelar impostor</button>
       </div>
+    </div>
+  </section>
+
+  <!-- REGLAMENTO -->
+  <section class="view" id="v-reglamento" data-view="reglamento" hidden>
+    <div class="row"><button class="btn sm" data-tab="hoy">‹ Volver a Hoy</button></div>
+    <div class="sec-h"><h2>Reglamento de los Apostofres</h2><span class="sub">Puerto Plata · 18 al 20 de diciembre</span></div>
+
+    <div class="stack">
+      <div class="sec-h"><h2 style="font-size:20px">Los 5 ceros</h2><span class="sub">Cada uno rompe el reglamento: −5</span></div>
+      <div class="ceros">
+        <span class="cero"><i>0</i>emborrachadera</span>
+        <span class="cero"><i>0</i>loquera</span>
+        <span class="cero"><i>0</i>desaparecedera de parejas</span>
+        <span class="cero"><i>0</i>amargadera</span>
+        <span class="cero"><i>0</i>resentirse y apartarse</span>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="sec-h"><h2 style="font-size:20px">Los 8 principios</h2></div>
+      <div class="card prin"><span class="n">1</span><div><b>Aprovechamiento económico</b><p>Usted pagó su habitación para disfrutar, no para pasarse el día durmiendo.</p></div></div>
+      <div class="card prin"><span class="n">2</span><div><b>Puntualidad</b><p>El que no esté desayunando a las 8:00 a. m. será objeto de una chercha colectiva.</p></div></div>
+      <div class="card prin"><span class="n">3</span><div><b>Limitación pastoral</b><p>Jesús David dispone de exactamente 20 minutos para predicar. Sin prórroga ni derecho a réplica.</p><div class="row" style="margin-top:8px"><button class="btn sm primary" data-act="pred-timer">Iniciar 20 minutos</button><b id="pred-out" class="mono"></b></div></div></div>
+      <div class="card prin"><span class="n">4</span><div><b>Principio democrático</b><p>La mayoría decide si se hace o no se hace. Lo que la mayoría decide, todos lo hacen, y quien no lo hace pierde puntos. Lo que no se pueda votar, lo decide la ruleta.</p></div></div>
+      <div class="card prin"><span class="n">5</span><div><b>Sanción acuática</b><p>La amenaza de tirar agua es simbólica: no se moja a nadie por la fuerza ni se dañan pertenencias. Las penitencias se cumplen o se pagan con puntos.</p></div></div>
+      <div class="card prin"><span class="n">6</span><div><b>Alimentación continua</b><p>Todo snack disponible debe ser debidamente aprovechado. Cada snack suma 1 punto, hasta 4 al día.</p></div></div>
+      <div class="card prin"><span class="n">7</span><div><b>Resistencia al frío</b><p>Si la mayoría decide piscina, playa o jacuzzi, todos se meten. El frío no es excusa: quien no se meta pierde puntos.</p></div></div>
+      <div class="card prin"><span class="n">8</span><div><b>Chercha permanente</b><p>Queda oficialmente autorizado el ¡UH, UH! durante todo el fin de semana. Hay botón en Hoy.</p></div></div>
+    </div>
+
+    <div class="stack">
+      <div class="sec-h"><h2 style="font-size:20px">Cómo se ganan y se pierden puntos</h2></div>
+      <div class="card ptable">
+        <div><span>Participé en una actividad</span><b class="pos">+1</b></div>
+        <div><span>Pasé de una actividad</span><b class="neg">−1</b></div>
+        <div><span>Se saltó una actividad aprobada por mayoría</span><b class="neg">−2</b></div>
+        <div><span>Snack aprovechado (hasta 4 al día)</span><b class="pos">+1</b></div>
+        <div><span>Reto cumplido</span><b class="pos">+10</b></div>
+        <div><span>Reto rajado</span><b class="neg">−5</b></div>
+        <div><span>Multa: cualquiera de los 5 ceros u otra falta</span><b class="neg">−5</b></div>
+      </div>
+      <p class="small muted" style="margin:0">Los horarios de snacks, shows e instalaciones dependen de la programación del resort.</p>
     </div>
   </section>
 </main>
@@ -442,10 +498,10 @@ const P=Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
 
 const PRESETS=[
   {name:'Plan de la tarde',items:['Piscina','Playa','Kayak','Voleibol de playa','Dominó','Impostor','Karaoke','Caminata por el resort']},
-  {name:'¿Dónde comemos?',items:['Buffet','Italiano','Mexicano','Hibachi','Steakhouse','Mariscos','Pizza en la piscina']},
+  {name:'¿Dónde cenamos?',items:['Buffet','Italiano','Mexicano','Hibachi','Steakhouse','Mariscos','Pizza en la piscina']},
   {name:'¿Quién?',items:PEOPLE.map(p=>p.name)},
   {name:'Penitencias',items:['Pagar los jugos de todos','Bailar en medio del restaurante','Camarógrafo oficial del día','Cantar un coro en la piscina','Dar los buenos días a todo el resort','Contar 3 chistes malos seguidos','Servirle el plato a otro apostofre','10 sentadillas en el lobby','Imitar a otro apostofre 1 minuto','Vocear "¡Ya llegueeee!" en el restaurante']},
-  {name:'Juegos de la amanecida',items:['Impostor','Charadas','Dominó','Karaoke','UNO','Pictionary','¿Quién es más probable que…?','Verdad o reto cristiano']}
+  {name:'Juegos de la noche',items:['Impostor','Cartas','Monopoly','Charadas','Dominó','Karaoke','UNO','Pictionary','¿Quién es más probable que…?','Verdad o reto cristiano']}
 ];
 
 const RETOS=[
@@ -479,24 +535,39 @@ const RETOS=[
   'Haz la oración de la comida en modo predicador de campaña'
 ];
 
+
+/* Programa oficial: Puerto Plata, del viernes 18 al domingo 20 de diciembre de 2026 (horas en 24 h; 24:00 = medianoche) */
+const VIAJE=['2026-12-18','2026-12-19','2026-12-20'];
+const PROGRAMA={
+'2026-12-18':[['10:00','Encuentro y desayuno: frito con salami y limón'],['11:00','Salida hacia Puerto Plata'],['13:00','Llegada a Puerto Plata. Actividad por determinar'],['14:00','Check-in y distribución de habitaciones'],['15:00','Cambiarnos y ponernos ready para la piscina'],['15:30','Piscina'],['16:00','Snack'],['16:30','Piscina y chercha'],['19:00','Baño y preparación para la noche'],['20:00','Cena'],['21:00','Cartas y preparación para el show'],['21:30','Show, animación y ¡UH, UH!'],['22:30','Buscar algo para picar, cartas, jacuzzi y chercha'],['22:30','Impostor (se decide por votación o ruleta)'],['24:00','Snack de medianoche, si está abierto'],['24:30','Monopoly hasta que el sueño nos derrote']],
+'2026-12-19':[['08:00','Desayuno'],['09:00','Prédica de Jesús David (20 minutos)'],['09:20','Piscina y actividades de animación'],['10:00','Snack'],['10:30','Piscina y juegos acuáticos'],['12:30','Almuerzo'],['13:00','Descansar un chin en las habitaciones'],['13:30','Playa'],['16:00','Snack'],['16:30','Piscina y chercha'],['19:00','Baño y preparación para la noche'],['20:00','Cena y juegos de cartas'],['21:00','Show y ¡UH, UH!'],['22:30','Cartas, jacuzzi y chercha'],['22:30','Impostor (se decide por votación o ruleta)'],['24:00','Snack de medianoche'],['24:30','Segunda jornada de Monopoly']],
+'2026-12-20':[['08:00','Desayuno'],['09:00','Sesión grupal de pilates'],['09:30','Piscina y última chercha'],['11:00','Preparación de equipaje y check-out según el horario del hotel'],['12:00','Almuerzo'],['13:00','Regreso a casa']]
+};
+const progFor=d=>(PROGRAMA[d]||[]).map((x,i)=>({id:'prog-'+d+'-'+i,day:d,time:x[0],title:x[1],place:'',src:'programa',by:null}));
+const REST_DEF=['Buffet','Italiano','Mexicano','Hibachi','Steakhouse','Mariscos','Pizza en la piscina'];
+
 const MULTAS=[
-  'Se desapareció del grupo',
-  'Amargadera / cara larga',
-  'Se apartó resentido',
-  'Chisme en reunión',
-  'Llegó tarde a la comida',
-  'El "ya voy" que dura una hora',
-  'Baño de dos horas',
-  'No se tiró a la piscina',
-  'Se apartó con el celular',
-  'Discutió con la ruleta',
-  'Llegó con cara de lunes',
-  'Se hizo el dormido',
-  'Habló de trabajo o estudios',
-  'No voceó "¡Ya llegueeee!" (Kelvin)',
-  'No dio los buenos días',
-  'Se negó a una foto',
-  'Peleó fuera de la Ley de las Dos Trompadas'
+  {t:'Se desapareció del grupo',p:5},
+  {t:'Amargadera / cara larga',p:5},
+  {t:'Se apartó resentido',p:5},
+  {t:'Chisme en reunión',p:5},
+  {t:'Llegó tarde a la comida',p:5},
+  {t:'El "ya voy" que dura una hora',p:5},
+  {t:'Baño de dos horas',p:5},
+  {t:'No se tiró a la piscina',p:5},
+  {t:'Se apartó con el celular',p:5},
+  {t:'Discutió con la ruleta',p:5},
+  {t:'Llegó con cara de lunes',p:5},
+  {t:'Se hizo el dormido',p:5},
+  {t:'Habló de trabajo o estudios',p:5},
+  {t:'No voceó "¡Ya llegueeee!" (Kelvin)',p:5},
+  {t:'No dio los buenos días',p:5},
+  {t:'Se negó a una foto',p:5},
+  {t:'Peleó fuera de la Ley de las Dos Trompadas',p:5},
+  {t:'Emborrachadera (cero #1)',p:5},
+  {t:'Loquera (cero #2)',p:5},
+  {t:'No se metió al jacuzzi cuando se decidió',p:5},
+  {t:'Se saltó una actividad aprobada por mayoría',p:2}
 ];
 
 const CATS={
@@ -518,7 +589,8 @@ const TPLS=[
   {q:'¿Qué hacemos esta tarde?',o:['Piscina','Playa','Juegos en grupo']},
   {q:'¿Dónde cenamos?',o:['Buffet','Italiano','Hibachi']},
   {q:'¿A qué hora desayunamos?',o:['8:00','9:00','10:00']},
-  {q:'¿Amanecemos hoy?',o:['¡Claro que sí!','Mañana mejor']}
+  {q:'¿Amanecemos hoy?',o:['¡Claro que sí!','Mañana mejor']},
+  {q:'¿A qué jugamos?',o:['Impostor','Cartas','Monopoly']}
 ];
 
 /* ---------- Utilidades ---------- */
@@ -534,7 +606,7 @@ const parseDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,
 function initials(n){const w=n.split(/\s+/);return w.length>1?(w[0][0]+w[1][0]).toUpperCase():n.slice(0,2)}
 function av(id,size){const p=P[id];if(!p)return '';return '<span class="av'+(size?' av-'+size:'')+'" style="--h:'+p.h+'" title="'+esc(p.name)+'">'+esc(initials(p.name))+'</span>'}
 const nm=id=>P[id]?P[id].name:'Alguien';
-function fmtT(t){if(!t)return '';const [h,m]=t.split(':').map(Number);const ap=h<12?'a. m.':'p. m.';const h12=h%12===0?12:h%12;return h12+':'+pad(m)+' '+ap}
+function fmtT(t){if(!t)return '';let [h,m]=t.split(':').map(Number);if(h>=24)h-=24;const ap=h<12?'a. m.':'p. m.';const h12=h%12===0?12:h%12;return h12+':'+pad(m)+' '+ap}
 function dayLabel(s){
   const d=parseDay(s);const t=today();
   const txt=d.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long'});
@@ -553,7 +625,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
 /* ---------- Estado ---------- */
 const state={me:null,tab:'hoy',day:today(),mode:'connecting',readOnly:false,
-  agenda:[],props:[],votos:[],retos:[],multas:[],dias:{},ruleta:null,ronda:null};
+  agenda:[],props:[],votos:[],retos:[],multas:[],dias:{},ruleta:null,ronda:null,asis:[],uhuh:[],snacks:[],config:null};
 
 /* ---------- Almacén: compartido (db) o local ---------- */
 const Store={shared:false,db:null,local:{},subs:[]};
@@ -636,10 +708,15 @@ function renderHoy(){
   const d=state.day;
   $('#day-label').textContent=dayLabel(d);
   $('#pr-day').textContent=dayLabel(d);
-  const items=state.agenda.filter(a=>a.day===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const items=state.agenda.filter(a=>a.day===d).concat(progFor(d)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   const isToday=d===today();
   let cur=null,next=null;
   if(isToday){const n=nowHM();for(const it of items){if((it.time||'')<=n)cur=it;else{next=it;break}}}
+
+  // Atajos del viaje y cuenta regresiva
+  $('#trip-chips').innerHTML=VIAJE.map((v,i)=>'<button class="chip'+(v===d?' on':'')+'" data-act="goto" data-d="'+v+'">'+['Vie 18','Sáb 19','Dom 20'][i]+'</button>').join('');
+  const tc=$('#trip-count');const diff=Math.round((parseDay(VIAJE[0])-parseDay(today()))/86400000);
+  if(diff>0){tc.hidden=false;tc.textContent='Faltan '+diff+(diff===1?' día':' días')+' para Puerto Plata (18 al 20 de diciembre)'}else tc.hidden=true;
   // Ahora / próximo
   const now=$('#now');
   if(isToday&&items.length){
@@ -650,16 +727,38 @@ function renderHoy(){
   // Timeline
   const tl=$('#timeline');
   $('#plan-sub').textContent=items.length?items.length+(items.length===1?' actividad':' actividades'):'';
-  tl.innerHTML=items.length?items.map(it=>'<div class="ti'+(cur&&it.id===cur.id?' nowi':'')+'"><span class="tm">'+esc(fmtT(it.time))+'</span><div style="min-width:0"><div class="tt">'+esc(it.title)+(cur&&it.id===cur.id?'<span class="tag hot">Ahora</span>':'')+(it.src==='votacion'?'<span class="tag">Votado</span>':'')+'</div><div class="meta">'+(it.place?esc(it.place)+' · ':'')+'lo puso '+esc(nm(it.by))+'</div></div><button class="btn sm ghost danger" data-act="ag-del" data-id="'+esc(it.id)+'" aria-label="Quitar">Quitar</button></div>').join('')
+  tl.innerHTML=items.length?items.map(it=>'<div class="ti'+(cur&&it.id===cur.id?' nowi':'')+'"><span class="tm">'+esc(fmtT(it.time))+'</span><div style="min-width:0"><div class="tt">'+esc(it.title)+(cur&&it.id===cur.id?'<span class="tag hot">Ahora</span>':'')+(it.src==='votacion'?'<span class="tag">Votado</span>':'')+'</div><div class="meta">'+(it.place?esc(it.place)+' · ':'')+(it.src==='programa'?'Programa oficial':'lo puso '+esc(nm(it.by)))+'</div>'+attRow(it)+'</div>'+(it.src==='programa'?'':'<button class="btn sm ghost danger" data-act="ag-del" data-id="'+esc(it.id)+'" aria-label="Quitar">Quitar</button>')+'</div>').join('')
     :'<div class="empty">No hay nada en el plan para este día. Agreguen el desayuno, la piscina y la cena abajo, o pasen aquí lo que ganó en las votaciones.</div>';
   // Checklist
   const dd=state.dias[d]||{};const ck=dd.checks||{};
   $('#checks').innerHTML=CHECKS.map(c=>{const v=ck[c.k];return '<button class="check'+(v?' done':'')+'" data-act="check" data-k="'+c.k+'"><span class="box">'+(v?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':'')+'</span><span><b>'+esc(c.label)+'</b><span class="s">'+(v?'Marcado por '+esc(nm(v.by)):esc(c.s))+'</span></span></button>'}).join('');
+
+  // Reserva de la cena
+  const rs=$('#reserva');
+  if(VIAJE.includes(d)){
+    const r=dd.reserva;const rest=(state.config&&state.config.items&&state.config.items.length)?state.config.items:REST_DEF;
+    rs.hidden=false;
+    rs.innerHTML='<div><b>Cena de hoy: ¿ya reservaron?</b></div>'+
+      (r&&r.ok?'<div class="small">Reservado por <b>'+esc(nm(r.by))+'</b>'+(r.place?' en <b>'+esc(r.place)+'</b>':'')+'. <button class="btn sm ghost" data-act="reserva-no">Deshacer</button></div>'
+      :r&&r.ok===false?'<div class="small muted">Todavía no hay reserva (lo marcó '+esc(nm(r.by))+'). Vuelvan a preguntar mañana a primera hora o cuando alguien reserve.</div><div class="row"><input type="text" id="rs-place" maxlength="60" placeholder="¿Dónde reservaron?" style="flex:1 1 160px"><button class="btn primary" data-act="reserva-si">Ya reservamos</button></div>'
+      :'<div class="row"><input type="text" id="rs-place" maxlength="60" placeholder="¿Dónde? (opcional)" style="flex:1 1 160px"><button class="btn primary" data-act="reserva-si">Sí, ya reservamos</button><button class="btn" data-act="reserva-no-aun">Todavía no</button></div>')+
+      '<details><summary class="small muted" style="cursor:pointer">Cambiar los nombres de los restaurantes</summary><div class="stack" style="margin-top:8px"><input type="text" id="rs-list" maxlength="300" value="'+esc(rest.join(', '))+'"><span class="small muted">Sepáralos con coma. Es la lista de la ruleta de cenas.</span><div><button class="btn sm" data-act="rest-save">Guardar lista</button></div></div></details>';
+  }else rs.hidden=true;
+  // Extras: UH UH y snacks
+  const uhT=state.uhuh.length,uhH=state.uhuh.filter(x=>x.day===d).length;
+  const mySn=state.snacks.filter(x=>x.who===state.me&&x.day===d).length;
+  $('#extras').innerHTML='<div class="row" style="justify-content:space-between"><div><b>¡UH, UH!</b><div class="small muted">'+uhT+' en total · '+uhH+' hoy</div></div><button class="btn primary" data-act="uhuh">¡UH, UH!</button></div>'+
+    '<div class="row" style="justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><div><b>Snack aprovechado</b><div class="small muted">+1 punto, hasta 4 al día · tú llevas '+mySn+' hoy</div></div><button class="btn" data-act="snack">Snack +1</button></div>';
   // Buenos días
   const bd=dd.bd;
   $('#bd').innerHTML=bd&&bd.msg
     ?'<div class="row" style="justify-content:space-between"><span class="small" style="font-weight:700">Buenos días de '+esc(nm(bd.by))+'</span><span class="small">'+esc(ago(bd.at))+'</span></div><div class="msg" style="margin-top:6px">'+esc(bd.msg)+'</div><div style="margin-top:10px"><button class="btn sm" data-act="bd-edit">Cambiar mensaje</button></div>'
     :bdForm();
+}
+function attRow(it){
+  const as=state.asis.filter(x=>x.act===it.id);const si=as.filter(x=>x.v==='si').length,pa=as.filter(x=>x.v==='paso').length;
+  const mine=as.find(x=>x.who===state.me);const id=esc(it.id);
+  return '<div class="att"><button class="btn sm'+(mine&&mine.v==='si'?' primary':'')+'" data-act="asis" data-id="'+id+'" data-v="si">Participé +1</button><button class="btn sm'+(mine&&mine.v==='paso'?' primary':'')+'" data-act="asis" data-id="'+id+'" data-v="paso">Paso −1</button><span class="small muted">'+si+' participaron'+(pa?' · '+pa+' pasaron':'')+'</span></div>';
 }
 function bdForm(){
   return '<div class="stack"><div><span class="small" style="font-weight:700">Turno de Trini y Dionelys</span><div class="msg">Los buenos días oficiales</div></div><textarea id="bd-msg" maxlength="240" placeholder="¡Buenos días, qué lo qué! Hoy se goza…"></textarea><div><button class="btn" data-act="bd-post" style="background:var(--surface);color:var(--ink)">Publicar buenos días</button></div></div>';
@@ -795,14 +894,18 @@ async function spin(){
 }
 async function loadPreset(name,why){
   const p=PRESETS.find(x=>x.name===name);if(!p)return;
-  await saveOpts(p.items.slice(),p.name,why);
+  let items=p.items.slice();
+  if(name==='¿Dónde cenamos?'){items=(state.config&&state.config.items&&state.config.items.length)?state.config.items.slice():REST_DEF.slice()}
+  await saveOpts(items,p.name,why);
 }
 
 /* ---------- RETOS ---------- */
 function points(){
   const pts=Object.fromEntries(PEOPLE.map(p=>[p.id,0]));
   for(const r of state.retos){if(!pts.hasOwnProperty(r.who))continue;if(r.status==='cumplido')pts[r.who]+=10;else if(r.status==='rajado')pts[r.who]-=5}
-  for(const m of state.multas){if(pts.hasOwnProperty(m.who))pts[m.who]-=5}
+  for(const m of state.multas){if(pts.hasOwnProperty(m.who))pts[m.who]-=(m.p||5)}
+  for(const a of state.asis){if(!pts.hasOwnProperty(a.who))continue;pts[a.who]+=a.v==='si'?1:-1}
+  for(const x of state.snacks){if(pts.hasOwnProperty(x.who))pts[x.who]+=1}
   return pts;
 }
 function renderRetos(){
@@ -814,7 +917,7 @@ function renderRetos(){
   let pos=0,prev=null;
   $('#rank').innerHTML=list.map((x,i)=>{if(x.v!==prev){pos=i+1;prev=x.v}return '<li class="'+(pos===1&&x.v>0?'top':'')+'"><span class="pos mono">'+pos+'</span>'+av(x.id)+'<div style="min-width:0"><b>'+esc(nm(x.id))+'</b><div class="bar"><i class="'+(x.v<0?'neg':'')+'" style="width:'+Math.round(Math.abs(x.v)/mx*100)+'%"></i></div></div><span class="pts">'+(x.v>0?'+':'')+x.v+'</span></li>'}).join('');
   const ms=state.multas.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,12);
-  $('#multas').innerHTML=ms.length?ms.map(m=>'<div class="card row">'+av(m.who)+'<div class="grow"><b>'+esc(nm(m.who))+'</b> <span class="small" style="color:var(--bad);font-weight:700">−5</span><div class="small muted">'+esc(m.rule)+' · la puso '+esc(nm(m.by))+' · '+esc(ago(m.at))+'</div></div><button class="btn sm sun" data-act="penitencia" data-who="'+esc(m.who)+'">Penitencia</button><button class="btn sm ghost danger" data-act="multa-del" data-id="'+esc(m.id)+'">Quitar</button></div>').join('')
+  $('#multas').innerHTML=ms.length?ms.map(m=>'<div class="card row">'+av(m.who)+'<div class="grow"><b>'+esc(nm(m.who))+'</b> <span class="small" style="color:var(--bad);font-weight:700">−'+(m.p||5)+'</span><div class="small muted">'+esc(m.rule)+' · la puso '+esc(nm(m.by))+' · '+esc(ago(m.at))+'</div></div><button class="btn sm sun" data-act="penitencia" data-who="'+esc(m.who)+'">Penitencia</button><button class="btn sm ghost danger" data-act="multa-del" data-id="'+esc(m.id)+'">Quitar</button></div>').join('')
     :'<div class="empty">Cero multas. Así se hace, Apostofres.</div>';
   const done=state.retos.filter(r=>r.status!=='pendiente').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,15);
   $('#retos-done').innerHTML=done.length?done.map(r=>'<li>'+av(r.who,'sm')+'<span class="grow">'+esc(r.reto)+'</span><span class="small" style="font-weight:700;color:'+(r.status==='cumplido'?'var(--good)':'var(--bad)')+'">'+(r.status==='cumplido'?'+10':'−5')+'</span></li>').join(''):'<li class="muted">Todavía nadie ha cumplido un reto.</li>';
@@ -823,14 +926,14 @@ function fillSelects(){
   const opts=PEOPLE.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
   $('#rt-who').innerHTML='<option value="">Al azar</option>'+opts;
   $('#mu-who').innerHTML=opts;
-  $('#mu-rule').innerHTML=MULTAS.map(m=>'<option>'+esc(m)+'</option>').join('');
+  $('#mu-rule').innerHTML=MULTAS.map((m,i)=>'<option value="'+i+'">'+esc(m.t)+' (−'+m.p+')</option>').join('');
   $('#imp-cat').innerHTML='<option value="">Al azar</option>'+Object.keys(CATS).map(c=>'<option>'+esc(c)+'</option>').join('');
   $('#tpls').innerHTML=TPLS.map((t,i)=>'<button type="button" class="chip" data-act="tpl" data-i="'+i+'">'+esc(t.q)+'</button>').join('');
 }
 
 /* ---------- IMPOSTOR ---------- */
 const impSel=new Set(PEOPLE.map(p=>p.id));
-let revealed=false,revealT;
+let revealed=false,revealT,predT;
 function renderImpostor(){
   $('#imp-players').innerHTML=PEOPLE.map(p=>'<button class="chip'+(impSel.has(p.id)?' on':'')+'" data-act="imp-tog" data-id="'+p.id+'">'+esc(p.name)+'</button>').join('');
   const r=state.ronda;const box=$('#imp-me');
@@ -934,6 +1037,36 @@ document.addEventListener('click',async e=>{
     case 'imp-tog':{const id=el.dataset.id;if(impSel.has(id))impSel.delete(id);else impSel.add(id);renderImpostor();break}
     case 'imp-new':newRound();break;
     case 'imp-reveal':{if(!state.ronda)return toast('No hay ronda activa');if(!armed(el))return;await w(()=>S.update('impostor/ronda',{revealed:true}));break}
+    case 'goto':state.day=el.dataset.d;renderHoy();break;
+    case 'goreg':setTab('reglamento');break;
+    case 'asis':{
+      if(!needMe())return;const id=el.dataset.id+'_'+state.me;const mine=state.asis.find(x=>x.id===id);const v=el.dataset.v;
+      if(mine&&mine.v===v)await w(()=>S.del('asistencia/'+id));
+      else await w(()=>S.set('asistencia/'+id,{act:el.dataset.id,who:state.me,v,day:state.day,at:Date.now()}),v==='si'?'Participaste: +1':'Pasaste: −1');
+      break}
+    case 'uhuh':{if(!needMe())return;await w(()=>S.add('uhuh',{who:state.me,day:state.day,at:Date.now()}));break}
+    case 'snack':{
+      if(!needMe())return;const n=state.snacks.filter(x=>x.who===state.me&&x.day===state.day).length;
+      if(n>=4)return toast('Ya aprovechaste 4 snacks hoy. ¡Máximo!');
+      await w(()=>S.add('snacks',{who:state.me,day:state.day,at:Date.now()}),'Snack aprovechado: +1');break}
+    case 'reserva-si':case 'reserva-no':case 'reserva-no-aun':{
+      if(!needMe())return;const d=state.day;const place=(($('#rs-place')||{}).value||'').trim();
+      const val=a==='reserva-si'?{ok:true,by:state.me,place,at:Date.now()}:a==='reserva-no-aun'?{ok:false,by:state.me,at:Date.now()}:null;
+      const dd=state.dias[d];
+      await w(()=>dd?S.update('dias/'+d,{reserva:val}):S.set('dias/'+d,{reserva:val}),a==='reserva-si'?'Cena reservada':null);break}
+    case 'rest-save':{
+      const items=($('#rs-list').value||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,24);
+      if(items.length<2)return toast('Pon por lo menos 2 restaurantes');
+      await w(()=>S.set('config/restaurantes',{items}),'Lista de restaurantes guardada');break}
+    case 'pr-ruleta':{
+      const q=$('#pr-q').value.trim();const options=[...$('#pr-opts').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+      if(!q)return toast('Escribe la pregunta');if(options.length<2)return toast('Pon por lo menos 2 opciones');
+      const ok=await saveOpts(options,'Decisión',q);if(ok)setTab('ruleta');break}
+    case 'imp-votar':{resetPropForm(TPLS[TPLS.length-1]);setTab('votar');$('#pr-q').focus();break}
+    case 'pred-timer':{
+      clearInterval(predT);let secs=20*60;const out=$('#pred-out');
+      const tick=()=>{out.textContent=pad(Math.floor(secs/60))+':'+pad(secs%60);if(secs--<=0){clearInterval(predT);toast('¡Se acabaron los 20 minutos!')}};
+      tick();predT=setInterval(tick,1000);break}
     case 'imp-peek':{revealed=!revealed;clearTimeout(revealT);if(revealed)revealT=setTimeout(()=>{revealed=false;renderImpostor()},5000);renderImpostor();break}
   }
 });
@@ -960,8 +1093,8 @@ $('#f-rl').addEventListener('submit',async e=>{
   o.push(v);const ok=await saveOpts(o,'Personalizada',(state.ruleta&&state.ruleta.why)||'');if(ok)$('#rl-new').value='';
 });
 $('#f-multa').addEventListener('submit',async e=>{
-  e.preventDefault();if(!needMe())return;const who=$('#mu-who').value,rule=$('#mu-rule').value;
-  await w(()=>S.add('multas',{who,rule,by:state.me,at:Date.now()}),'Multa para '+nm(who)+': −5');
+  e.preventDefault();if(!needMe())return;const who=$('#mu-who').value,mu=MULTAS[Number($('#mu-rule').value)]||MULTAS[0];
+  await w(()=>S.add('multas',{who,rule:mu.t,p:mu.p,by:state.me,at:Date.now()}),'Multa para '+nm(who)+': −'+mu.p);
 });
 $('#picker').addEventListener('click',e=>{if(e.target.id==='picker'&&state.me)closePicker()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#picker').hidden&&state.me)closePicker()});
@@ -976,6 +1109,10 @@ function subscribeAll(){
   subCol('retoslog',a=>{state.retos=a;renderRetos()});
   subCol('multas',a=>{state.multas=a;renderRetos()});
   subCol('dias',a=>{state.dias=Object.fromEntries(a.map(d=>[d.id,d]));renderHoy()});
+  subCol('asistencia',a=>{state.asis=a;renderHoy();renderRetos()});
+  subCol('uhuh',a=>{state.uhuh=a;renderHoy()});
+  subCol('snacks',a=>{state.snacks=a;renderHoy();renderRetos()});
+  subDoc('config/restaurantes',d=>{state.config=d;renderHoy()});
   subDoc('ruleta/estado',d=>{state.ruleta=d;onRuleta()});
   subDoc('impostor/ronda',d=>{if(!state.ronda||!d||d.n!==state.ronda.n)revealed=false;state.ronda=d;renderImpostor()});
 }
