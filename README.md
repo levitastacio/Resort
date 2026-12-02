@@ -33,3 +33,7 @@ Rama de trabajo personal de **Levit**. Copia inicial de `main` (Los 12 Apóstole
 
 ## Guía interactiva
 - `guia.html` (en Netlify: `/guia`): guía para los usuarios con pasos de instalación por teléfono, programa por día, votación y ruleta de ejemplo, Feed, calculadora de puntos, reglamento, un juego y preguntas frecuentes. La app la enlaza desde Hoy.
+
+## Video explicativo
+- `video.html` (en Netlify: `/` y `/video`): video animado de 2 minutos con música, efectos, voz del teléfono y subtítulos. Al terminar lleva a la guía o a la app.
+- El link principal muestra el video. Quien trae su enlace personal (`?k=`) o ya usa la app va directo a la app. Para ver el video otra vez: `/video?video=1`.
