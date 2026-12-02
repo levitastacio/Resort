@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F7FA">
+<meta name="color-scheme" content="light">
+<title>Guía Los 12 Apostofres</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap">
+<style>
+/* Guía interactiva: mismos colores y tipografía que la app (azul, cyan, sol), solo tema claro. */
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --soft:#E6EEF8; --ink:#0D1117; --muted:#5B6575; --line:#E2E7EE;
+  --blue:#004799; --on-blue:#FFFFFF; --cyan:#00B5E2; --script:#007FA3; --sun:#FFB627; --sun-ink:#2B1D00;
+  --good:#1F7A37; --bad:#C4262A; --mint:#CFEFE0;
+  --shadow:0 1px 2px rgba(13,17,23,.04),0 10px 28px rgba(0,40,90,.08);
+  --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fs:"Caveat","Segoe Script","Bradley Hand",cursive;
+  --ease:cubic-bezier(.2,.75,.15,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;letter-spacing:-.03em;text-wrap:balance}
+p{margin:0}
+.muted{color:var(--muted)}.small{font-size:13px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* cabecera */
+.hero{background:var(--blue);color:#fff;border-radius:0 0 28px 28px;padding:26px 0 24px;position:relative;overflow:hidden}
+.hero .script{font-family:var(--fs);font-weight:700;font-size:54px;line-height:.8;color:#7FD9F2;display:block}
+.hero h1{font-size:42px;line-height:.98;letter-spacing:-.045em}
+.hero p{margin-top:10px;color:#D1E1F8;max-width:34ch}
+.count{display:inline-flex;align-items:baseline;gap:8px;margin-top:14px;background:rgba(255,255,255,.14);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px}
+.count b{font-size:24px;letter-spacing:-.03em;color:var(--sun)}
+.stk{position:absolute;right:18px;top:20px;background:var(--sun);color:var(--sun-ink);font-weight:800;font-size:15px;padding:7px 12px;border-radius:12px;transform:rotate(7deg);box-shadow:0 6px 14px rgba(0,0,0,.22)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* menú */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.nav .in::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.nav a.on{background:var(--blue);color:var(--on-blue)}
+
+/* secciones */
+section.s{margin-top:26px}
+.n{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.s h2{font-size:28px;margin-top:2px}
+.s .lead{color:var(--muted);margin-top:6px}
+.card{background:var(--surface);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);margin-top:14px}
+.btn{appearance:none;border:0;background:var(--soft);color:var(--blue);border-radius:999px;min-height:44px;padding:0 18px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:transform .2s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.p{background:var(--blue);color:var(--on-blue)}
+.btn.sun{background:var(--sun);color:var(--sun-ink)}
+.hero .btn{background:rgba(255,255,255,.16);color:#fff}.hero .btn.sun{background:var(--sun);color:var(--sun-ink)}
+.chip{appearance:none;border:0;background:var(--soft);color:var(--blue);border-radius:999px;min-height:40px;padding:0 16px;font-weight:600;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);color:var(--on-blue)}
+select{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+label.fl{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+
+/* pasos */
+.steps{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:16px;padding:10px 12px}
+.steps b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center}
+.tip{background:var(--sun);color:var(--sun-ink);border-radius:16px;padding:10px 14px;font-weight:600;font-size:14px;margin-top:12px}
+
+/* programa */
+.prog{list-style:none;margin:12px 0 0;padding:0}
+.prog li{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.prog li:first-child{border-top:0}
+.prog time{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;color:var(--blue)}
+
+/* demo votar */
+.opt{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);text-align:left;cursor:pointer;margin-top:8px;position:relative;overflow:hidden}
+.opt .f{position:absolute;inset:0 auto 0 0;background:var(--soft);z-index:0;transition:width .5s var(--ease)}
+.opt>*:not(.f){position:relative;z-index:1}
+.opt .l{flex:1;font-weight:600}
+.opt .av{display:inline-flex}
+.opt .av i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--surface);color:var(--blue);display:grid;place-items:center;font-size:10px;font-weight:700;margin-left:-6px;border:2px solid var(--bg)}
+.opt.mine{border-color:var(--blue)}
+.opt .c{font-weight:700;min-width:18px;text-align:right}
+.wheelbox{position:relative;width:min(280px,80vw);aspect-ratio:1;margin:14px auto 0}
+.wheelbox canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 6px var(--surface),0 14px 30px rgba(0,40,90,.2);transition:transform 4s cubic-bezier(.12,.75,.1,1)}
+.ptr{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid var(--ink);z-index:2}
+.res{text-align:center;font-size:26px;font-weight:700;letter-spacing:-.03em;min-height:36px;margin-top:10px}
+
+/* feed demo */
+.photo{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(180deg,#7FD9F2 0 50%,var(--sun) 50% 56%,#2BA8C9 56% 100%);cursor:pointer;user-select:none;-webkit-user-select:none}
+.photo .tag{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.45);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px}
+.photo .b{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;color:#fff;opacity:0;pointer-events:none}
+.photo .b.go{animation:bu .8s var(--ease)}
+@keyframes bu{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.15)}60%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:100%;background:var(--blue);transform-origin:left}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:var(--bg);border-radius:16px;padding:10px 12px;font-size:13px}
+.stat b{display:block;font-size:24px;letter-spacing:-.03em;color:var(--blue)}
+
+/* puntos */
+.pt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pt:first-child{border-top:0}
+.pt .v{font-weight:800;font-size:18px;min-width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.stp{display:flex;align-items:center;gap:8px}
+.stp button{width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);color:var(--blue);font-weight:800;font-size:20px;cursor:pointer}
+.stp output{min-width:20px;text-align:center;font-weight:700}
+.total{margin-top:12px;background:var(--blue);color:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.total b{font-size:40px;letter-spacing:-.04em;line-height:1}
+.total span{font-weight:600;text-align:right}
+
+/* acordeón */
+details{border-top:1px solid var(--line)}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;list-style:none;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;padding:6px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;color:var(--blue);font-weight:700}
+details[open] summary::after{content:"−"}
+details p{color:var(--muted);padding:0 0 12px}
+.z{display:inline-flex;align-items:center;gap:8px}
+.z i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--bad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+
+/* quiz */
+.q h3{font-size:19px}
+.q .o{display:block;width:100%;text-align:left;min-height:48px;margin-top:8px;border:1.5px solid var(--line);background:var(--bg);border-radius:16px;padding:8px 14px;font-weight:600;cursor:pointer}
+.q .o:active{transform:scale(.99)}
+.prg{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.rs{background:var(--sun);color:var(--sun-ink);border-radius:22px;padding:18px;text-align:center}
+.rs .script{font-family:var(--fs);font-weight:700;font-size:36px;line-height:1}
+.rs h3{font-size:26px;margin-top:4px}
+
+/* checklist */
+.ck{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;border-top:1px solid var(--line);cursor:pointer}
+.ck:first-of-type{border-top:0}
+.ck input{width:24px;height:24px;accent-color:var(--blue);flex:none}
+.ck input:checked+span{color:var(--muted);text-decoration:line-through}
+.foot{margin-top:30px;text-align:center}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="script">Los 12</span>
+    <h1>Apostofres</h1>
+    <p>La guía para no perderte nada del resort. Toca, prueba y juega.</p>
+    <div class="count" id="count" hidden><b id="count-n">0</b><span id="count-t">días para Puerto Plata</span></div>
+    <div class="cta"><a class="btn sun" href="Los-12-Apostofres.html">Abrir la app</a><a class="btn" href="video.html?video=1">Ver el video</a><a class="btn" href="#empezar">Empezar</a></div>
+    <span class="stk" aria-hidden="true">¡UH, UH!</span>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Secciones de la guía"><div class="wrap in" id="menu">
+  <a href="#empezar">Empezar</a><a href="#hoy">Hoy</a><a href="#votar">Votar</a><a href="#feed">Feed</a><a href="#puntos">Puntos</a><a href="#reglas">Reglamento</a><a href="#quiz">Juego</a><a href="#ayuda">Ayuda</a>
+</div></nav>
+
+<main class="wrap">
+
+<section class="s" id="empezar">
+  <div class="n">Paso a paso</div><h2>Entrar es tocar tu enlace</h2>
+  <p class="lead">Cada quien tiene un enlace personal. Con él, la app ya sabe quién eres. Escoge tu teléfono:</p>
+  <div class="card">
+    <label class="fl">Mi teléfono es
+      <select id="dev" aria-label="Tipo de teléfono"><option value="ios">iPhone</option><option value="and">Android</option></select>
+    </label>
+    <ol class="steps" id="steps"></ol>
+    <div class="tip">Tu enlace es solo tuyo. No lo mandes a nadie. Si lo pierdes, pídeselo a Levit.</div>
+  </div>
+  <div class="card">
+    <b>Antes de salir</b>
+    <div id="check" style="margin-top:6px"></div>
+    <p class="small muted" style="margin-top:6px">Lo que marques se queda guardado en este teléfono.</p>
+  </div>
+</section>
+
+<section class="s" id="hoy">
+  <div class="n">Hoy</div><h2>El programa, día por día</h2>
+  <p class="lead">Las horas de verdad del viaje. Escoge el día:</p>
+  <div class="card">
+    <label class="fl">Día
+      <select id="day" aria-label="Día del programa"><option value="0">Viernes 18 de diciembre</option><option value="1">Sábado 19 de diciembre</option><option value="2">Domingo 20 de diciembre</option></select>
+    </label>
+    <ul class="prog" id="prog"></ul>
+    <p class="small muted" style="margin-top:8px">Los horarios de snacks, shows e instalaciones dependen de la programación del resort.</p>
+  </div>
+  <div class="card"><b>En la app</b><p class="muted" style="margin-top:4px">En Hoy ves "Ahora" y "Lo próximo". Marcas "Participé" o "Paso" en cada actividad, reservas la cena y apuntas tus snacks.</p></div>
+</section>
+
+<section class="s" id="votar">
+  <div class="n">Votar</div><h2>La mayoría manda. Si no, la ruleta.</h2>
+  <p class="lead">Lo que la mayoría decide, todos lo hacen. Prueba una votación de mentira:</p>
+  <div class="card">
+    <b>¿Dónde cenamos?</b>
+    <div class="row" style="margin-top:8px"><button class="chip" id="vis-v" aria-pressed="true">Visible</button><button class="chip" id="vis-s" aria-pressed="false">Secreta</button></div>
+    <p class="small muted" id="vis-t" style="margin-top:6px">Todos ven quién votó por qué opción.</p>
+    <div id="vopts"></div>
+  </div>
+  <div class="card">
+    <b>La ruleta</b><p class="muted small">Para lo que no se puede votar. Gírala:</p>
+    <div class="wheelbox"><div class="ptr" aria-hidden="true"></div><canvas id="wheel" width="560" height="560" aria-label="Ruleta de ejemplo"></canvas></div>
+    <div class="res" id="wres" aria-live="polite"></div>
+    <div style="text-align:center"><button class="btn p" id="spin">Girar la ruleta</button></div>
+  </div>
+</section>
+
+<section class="s" id="feed">
+  <div class="n">Feed</div><h2>Tu Instagram del viaje</h2>
+  <p class="lead">Fotos tomadas en el momento, solo para los 12. Toca dos veces la foto:</p>
+  <div class="card">
+    <div class="photo" id="photo" role="img" aria-label="Foto de ejemplo en la piscina. Toca dos veces para dar me gusta."><span class="tag">Piscina · 3:30 p. m.</span>
+      <svg class="b" id="burst" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg></div>
+    <div class="row sp" style="margin-top:10px"><b id="likes">0 me gusta</b><button class="btn" id="like">Me gusta</button></div>
+  </div>
+  <div class="card">
+    <b>Las historias duran 2 horas</b>
+    <div class="bar"><i id="story"></i></div>
+    <div class="row sp" style="margin-top:8px"><span class="small muted" id="story-t">Quedan 2:00</span><button class="btn" id="story-b">Ver cómo se acaba</button></div>
+    <div class="grid2">
+      <div class="stat"><b>10</b>publicaciones por persona en los 3 días</div>
+      <div class="stat"><b>15</b>historias por persona al día</div>
+    </div>
+    <p class="small muted" style="margin-top:10px">Solo fotos tomadas en el momento con la cámara de la app. Si llegas a 10 publicaciones, borras una y subes otra; puedes dejarla en el álbum final.</p>
+  </div>
+</section>
+
+<section class="s" id="puntos">
+  <div class="n">Puntos</div><h2>Todo suma. Todo resta.</h2>
+  <p class="lead">Juega con la calculadora y mira qué nivel de Apostofre serías:</p>
+  <div class="card" id="pts"></div>
+  <div class="total"><b id="tot">0</b><span id="lvl">Apostofre en calentamiento</span></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="pts-r">Empezar de cero</button></div>
+</section>
+
+<section class="s" id="reglas">
+  <div class="n">Reglamento</div><h2>Los 5 ceros y los 8 principios</h2>
+  <p class="lead">Toca cada uno para leerlo.</p>
+  <div class="card" id="zeros"></div>
+  <div class="card" id="princ"></div>
+</section>
+
+<section class="s" id="quiz">
+  <div class="n">Para reírnos</div><h2>¿Qué tipo de Apostofre eres?</h2>
+  <p class="lead">Cuatro preguntas. Sin trampa.</p>
+  <div class="card q" id="qbox"></div>
+</section>
+
+<section class="s" id="ayuda">
+  <div class="n">Ayuda</div><h2>Si algo no funciona</h2>
+  <div class="card" id="faq"></div>
+  <div class="card"><b>Sin internet</b><p class="muted" style="margin-top:4px">La app sigue abriendo. Lo que hagas se guarda en tu teléfono y se sube solo cuando vuelva la señal. Arriba te avisa cuántos cambios faltan por subir.</p></div>
+  <div class="foot"><a class="btn p" href="Los-12-Apostofres.html">Abrir la app</a><p class="small muted" style="margin-top:12px">Aquí vinimos a disfrutar, mi gente.</p></div>
+</section>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+/* cuenta regresiva */
+(function(){const t=new Date(2026,11,18),n=new Date();n.setHours(0,0,0,0);const d=Math.round((t-n)/864e5);const c=$('#count');
+ if(d>0){c.hidden=false;$('#count-n').textContent=d;$('#count-t').textContent=(d===1?'día':'días')+' para Puerto Plata'}
+ else if(d>=-2){c.hidden=false;$('#count-n').textContent='¡Ya!';$('#count-t').textContent='estamos en Puerto Plata'}})();
+
+/* instalar */
+const STEPS={
+ ios:[['Abre tu enlace en Safari','Si se abre dentro de WhatsApp, toca "Abrir en Safari"'],['Busca "En vivo"','Si lo ves, ya estás dentro'],['Botón de compartir → "Agregar a pantalla de inicio"','Así se abre como una app y llegan los avisos'],['Ábrela desde el icono y activa los avisos','Feed → Actividad → "Activar avisos"']],
+ and:[['Abre tu enlace en Chrome','Si se abre dentro de WhatsApp, toca los tres puntos y "Abrir en el navegador"'],['Busca "En vivo"','Si lo ves, ya estás dentro'],['Tres puntos → "Instalar app"','O "Agregar a pantalla de inicio"'],['Ábrela desde el icono y activa los avisos','Feed → Actividad → "Activar avisos"']]
+};
+function steps(){const k=$('#dev').value;$('#steps').innerHTML=STEPS[k].map((s,i)=>'<li><b>'+(i+1)+'</b><span>'+esc(s[0])+'<small class="muted" style="display:block;font-size:12px">'+esc(s[1])+'</small></span></li>').join('')}
+$('#dev').addEventListener('change',steps);
+try{if(/android/i.test(navigator.userAgent))$('#dev').value='and'}catch(e){}steps();
+
+/* checklist */
+const CK=['Cargar el teléfono y llevar el cargador','Abrir mi enlace personal','Agregar la app a la pantalla de inicio','Activar los avisos','Poner mi foto de perfil','Dar permiso a la cámara','Llevar bloqueador y ganas de gozar'];
+(function(){let st={};try{st=JSON.parse(ls('guia-ck')||'{}')}catch(e){}
+ $('#check').innerHTML=CK.map((t,i)=>'<label class="ck"><input type="checkbox" data-i="'+i+'"'+(st[i]?' checked':'')+'><span>'+esc(t)+'</span></label>').join('');
+ $('#check').addEventListener('change',e=>{const i=e.target.dataset.i;if(i===undefined)return;st[i]=e.target.checked?1:0;ls('guia-ck',JSON.stringify(st))})})();
+
+/* programa */
+const PROG=[
+ [['10:00 a. m.','Encuentro y desayuno: frito con salami y limón'],['11:00 a. m.','Salida hacia Puerto Plata'],['1:00 p. m.','Llegada a Puerto Plata'],['2:00 p. m.','Check-in y habitaciones'],['3:00 p. m.','Cambiarnos y ponernos ready para la piscina'],['3:30 p. m.','Piscina'],['4:00 p. m.','Snack'],['4:30 p. m.','Piscina y chercha'],['7:00 p. m.','Baño y preparación para la noche'],['8:00 p. m.','Cena'],['9:00 p. m.','Cartas y preparación para el show'],['9:30 p. m.','Show, animación y ¡UH, UH!'],['10:30 p. m.','Algo para picar, cartas, jacuzzi y chercha'],['10:30 p. m.','Impostor (se decide por votación o ruleta)'],['12:00 a. m.','Snack de medianoche, si está abierto'],['12:30 a. m.','Monopoly hasta que el sueño nos derrote']],
+ [['8:00 a. m.','Desayuno'],['9:00 a. m.','Prédica (se vota si se hace, quién predica y cuánto dura)'],['9:20 a. m.','Piscina y actividades de animación'],['10:00 a. m.','Snack'],['10:30 a. m.','Piscina y juegos acuáticos'],['12:30 p. m.','Almuerzo'],['1:00 p. m.','Descansar un chin en las habitaciones'],['1:30 p. m.','Playa'],['4:00 p. m.','Snack'],['4:30 p. m.','Piscina y chercha'],['7:00 p. m.','Baño y preparación para la noche'],['8:00 p. m.','Cena y juegos de cartas'],['9:00 p. m.','Show y ¡UH, UH!'],['10:30 p. m.','Cartas, jacuzzi y chercha'],['10:30 p. m.','Impostor (se decide por votación o ruleta)'],['12:00 a. m.','Snack de medianoche'],['12:30 a. m.','Segunda jornada de Monopoly']],
+ [['8:00 a. m.','Desayuno'],['9:00 a. m.','Sesión grupal de pilates'],['9:30 a. m.','Piscina y última chercha'],['11:00 a. m.','Equipaje y check-out según el horario del hotel'],['12:00 p. m.','Almuerzo'],['1:00 p. m.','Regreso a casa']]
+];
+function prog(){$('#prog').innerHTML=PROG[Number($('#day').value)].map(x=>'<li><time>'+esc(x[0])+'</time><span>'+esc(x[1])+'</span></li>').join('')}
+$('#day').addEventListener('change',prog);prog();
+
+/* demo de votación */
+const VO=['Hibachi','Buffet','Italiano'],base=[['Ye','Ra'],['Tr'],['Ke','Ja']];let sec=false,mine=-1;
+function votes(){const c=VO.map((_,i)=>base[i].length+(mine===i?1:0));const tot=c.reduce((a,b)=>a+b,0);
+ $('#vopts').innerHTML=VO.map((o,i)=>'<button class="opt'+(mine===i?' mine':'')+'" data-i="'+i+'"><span class="f" style="width:'+Math.round(c[i]/tot*100)+'%"></span><span class="l">'+esc(o)+'</span>'+(sec?'':'<span class="av">'+base[i].concat(mine===i?['Tú']:[]).map(n=>'<i>'+n+'</i>').join('')+'</span>')+'<span class="c">'+c[i]+'</span></button>').join('')}
+$('#vopts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=Number(b.dataset.i);mine=mine===i?-1:i;votes()});
+function vis(s){sec=s;$('#vis-v').setAttribute('aria-pressed',!s);$('#vis-s').setAttribute('aria-pressed',s);$('#vis-t').textContent=s?'Solo se ven los conteos. Nadie sabe quién votó por quién.':'Todos ven quién votó por qué opción.';votes()}
+$('#vis-v').addEventListener('click',()=>vis(false));$('#vis-s').addEventListener('click',()=>vis(true));votes();
+
+/* ruleta */
+const WO=['Piscina','Playa','Kayak','Jacuzzi','Karaoke','Dominó'],WC=['#CFE0F7','#BDEBF7','#FFE2A3','#FFC9C0','#D6D0F5','#C5EAD9'];let rot=0,spinning=false;
+(function(){const c=$('#wheel'),x=c.getContext('2d'),R=c.width/2,n=WO.length,sg=Math.PI*2/n;
+ for(let i=0;i<n;i++){const a0=-Math.PI/2+i*sg;x.beginPath();x.moveTo(R,R);x.arc(R,R,R-3,a0,a0+sg);x.closePath();x.fillStyle=WC[i];x.fill();x.lineWidth=4;x.strokeStyle='#fff';x.stroke();
+  x.save();x.translate(R,R);x.rotate(a0+sg/2);x.font='700 34px -apple-system,Segoe UI,sans-serif';x.fillStyle='#0D1117';x.textAlign='right';x.textBaseline='middle';x.fillText(WO[i],R-28,0);x.restore()}
+ x.beginPath();x.arc(R,R,46,0,7);x.fillStyle='#fff';x.fill();x.fillStyle='#004799';x.font='800 30px -apple-system,Segoe UI,sans-serif';x.textAlign='center';x.fillText('12',R,R+1)})();
+$('#spin').addEventListener('click',()=>{if(spinning)return;spinning=true;$('#wres').textContent='';const idx=Math.floor(Math.random()*WO.length),sg=360/WO.length;
+ const target=360-(idx+0.5)*sg+(Math.random()-.5)*sg*.6;rot=rot+360*4+((target-(rot%360))+360)%360;const cv=$('#wheel');cv.style.transform='rotate('+rot+'deg)';
+ setTimeout(()=>{spinning=false;$('#wres').textContent='Salió: '+WO[idx]},4100)});
+
+/* feed demo */
+let lk=0,liked=false;function lks(){$('#likes').textContent=(8+lk)+' me gusta';$('#like').textContent=liked?'Ya te gusta':'Me gusta'}
+function like(on){if(on&&liked)return;liked=on?true:!liked;lk=liked?1:0;lks()}
+$('#like').addEventListener('click',()=>like());lks();
+let lt=0;$('#photo').addEventListener('click',()=>{const n=Date.now();if(n-lt<350){like(true);const b=$('#burst');b.classList.remove('go');void b.getBoundingClientRect();b.classList.add('go');lt=0}else lt=n});
+$('#story-b').addEventListener('click',()=>{const bar=$('#story'),t=$('#story-t');let s=120;clearInterval(window.__st);bar.style.transform='scaleX(1)';
+ window.__st=setInterval(()=>{s-=4;if(s<0){clearInterval(window.__st);t.textContent='La historia desapareció';bar.style.transform='scaleX(0)';return}bar.style.transform='scaleX('+(s/120)+')';t.textContent='Quedan '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},100)});
+
+/* calculadora de puntos */
+const PT=[['Participé en una actividad',1,0],['Pasé de una actividad',-1,0],['Me salté lo que votamos',-2,0],['Snack aprovechado (máx. 4)',1,4],['Reto cumplido',10,0],['Reto rajado',-5,0],['Multa del reglamento',-5,0]];let cnt=PT.map(()=>0);
+function pts(){$('#pts').innerHTML=PT.map((p,i)=>'<div class="pt"><span>'+esc(p[0])+'</span><span class="stp"><button data-i="'+i+'" data-d="-1" aria-label="Quitar">−</button><output>'+cnt[i]+'</output><button data-i="'+i+'" data-d="1" aria-label="Agregar">+</button><b class="v '+(p[1]>0?'pos':'neg')+'">'+(p[1]>0?'+':'−')+Math.abs(p[1])+'</b></span></div>').join('');
+ const t=PT.reduce((s,p,i)=>s+p[1]*cnt[i],0);$('#tot').textContent=(t>0?'+':'')+t;
+ $('#lvl').textContent=t<0?'Apostofre en recuperación':t<10?'Apostofre en calentamiento':t<25?'Apostofre en forma':t<50?'Apostofre de élite':'Leyenda del resort'}
+$('#pts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=Number(b.dataset.i),d=Number(b.dataset.d);const mx=PT[i][2]||99;cnt[i]=Math.max(0,Math.min(mx,cnt[i]+d));pts()});
+$('#pts-r').addEventListener('click',()=>{cnt=PT.map(()=>0);pts()});pts();
+
+/* reglamento */
+const Z=[['Emborrachadera','Cero. Aquí se goza sano.'],['Loquera','Cero. Divertidos sí, descontrolados no.'],['Desaparecedera de parejas','Cero. El grupo es el grupo.'],['Amargadera','Cero. Cara larga pierde puntos.'],['Resentirse y apartarse','Cero. Si algo molestó, se habla.']];
+$('#zeros').innerHTML='<b>Los 5 ceros <span class="muted small">(cada uno resta 5)</span></b>'+Z.map(z=>'<details><summary><span class="z"><i>0</i>'+esc(z[0])+'</span></summary><p>'+esc(z[1])+'</p></details>').join('');
+const PR=[['1 · Aprovechamiento económico','Usted pagó su habitación para disfrutar, no para pasarse el día durmiendo.'],['2 · Puntualidad','El que no esté desayunando a las 8:00 a. m. será objeto de una chercha colectiva.'],['3 · Limitación pastoral','El devocional y la prédica son opcionales: se vota si se hacen, quién predica (o ruleta) y cuánto dura. El tiempo votado es el límite, sin prórroga ni derecho a réplica.'],['4 · Principio democrático','La mayoría decide si se hace o no. Lo que la mayoría decide, todos lo hacen y quien no lo hace pierde puntos. Lo que no se pueda votar, lo decide la ruleta.'],['5 · Sanción acuática','La amenaza de tirar agua es simbólica: no se moja a nadie por la fuerza ni se dañan pertenencias. Las penitencias se cumplen o se pagan con puntos.'],['6 · Alimentación continua','Todo snack disponible debe ser debidamente aprovechado. Cada snack suma 1 punto, hasta 4 al día.'],['7 · Resistencia al frío','Si la mayoría decide piscina, playa o jacuzzi, todos se meten. El frío no es excusa: quien no se meta pierde puntos.'],['8 · Chercha permanente','Queda oficialmente autorizado el ¡UH, UH! durante todo el fin de semana.']];
+$('#princ').innerHTML='<b>Los 8 principios</b>'+PR.map(p=>'<details><summary>'+esc(p[0])+'</summary><p>'+esc(p[1])+'</p></details>').join('');
+
+/* quiz */
+const QZ=[
+ ['Llegas al resort. ¿Qué haces primero?',['Busco a todos para la foto grupal','Me tiro en la hamaca y respiro','Cuento un chiste en el lobby','Pregunto cómo va la reserva de la cena']],
+ ['Hay que votar qué hacer en la tarde. Tú…',['Organizo a todos para que voten','Voto lo que sea, yo me adapto','Propongo la opción más loca','Busco que nadie se pelee']],
+ ['Es el show de la noche. Estás…',['En primera fila con todo el grupo','Sentado, tranquilo, disfrutando','Haciendo reír a toda la mesa','Cuidando que todos estén bien']],
+ ['Sale el juego del Impostor. ¿Cómo juegas?',['Pregunto a todos hasta descubrirlo','Respondo lo primero que se me ocurre','Hago reír a todos con mis pistas','Disimulo con cara de santo']]
+];
+const TY=[['Juntos','Apostofre del Juntos','Donde hay grupo, ahí estás tú. Sin ti no hay foto grupal.'],['Relajo','Apostofre del Relajo Santo','Contigo el resort sabe a vacaciones de verdad.'],['Risa','Apostofre de la Risa','Tu chiste malo ya ganó la mesa.'],['Paz','Apostofre de la Paz','Cuando tú llegas, se acaban las discusiones.']];
+let qi=0,qs=[0,0,0,0];
+function quiz(){const b=$('#qbox');
+ if(qi>=QZ.length){let m=0;qs.forEach((v,i)=>{if(v>qs[m])m=i});const t=TY[m];b.innerHTML='<div class="rs"><span class="script">Eres el</span><h3>'+esc(t[1])+'</h3><p style="margin-top:6px">'+esc(t[2])+'</p></div><div class="row" style="margin-top:12px;justify-content:center"><button class="btn p" id="qr">Jugar otra vez</button></div>';return}
+ const q=QZ[qi];b.innerHTML='<div class="prg">Pregunta '+(qi+1)+' de '+QZ.length+'</div><h3 style="margin-top:4px">'+esc(q[0])+'</h3>'+q[1].map((o,i)=>'<button class="o" data-i="'+i+'">'+esc(o)+'</button>').join('')}
+$('#qbox').addEventListener('click',e=>{if(e.target.id==='qr'){qi=0;qs=[0,0,0,0];quiz();return}const o=e.target.closest('.o');if(!o)return;qs[Number(o.dataset.i)]++;qi++;quiz()});quiz();
+
+/* ayuda */
+const FQ=[['Me sale la pantalla del código','Abriste la página sin tu enlace. Abre tu enlace completo. Si lo perdiste, pídeselo a Levit, o usa el código del grupo y escoge tu nombre.'],['Dice "Ese enlace no sirve"','La llave quedó mal copiada. Pídele a Levit que te lo mande otra vez.'],['No sale "En vivo"','Puede que no tengas internet. La app abre igual y se pone al día sola cuando vuelva la señal.'],['No me llegan los avisos','En iPhone solo llegan si abriste la app desde el icono de la pantalla de inicio. Luego, Feed → Actividad → "Activar avisos".'],['La cámara no abre','Da el permiso de cámara al navegador. Si lo negaste, entra a los ajustes del navegador y actívalo.'],['Quiero cambiar mi foto de perfil','Toca "Soy [tu nombre]" arriba y luego el botón "Foto".'],['Llegué a 10 publicaciones','Borra una de las tuyas desde sus opciones y sube otra. Puedes dejar la borrada en el álbum final.']];
+$('#faq').innerHTML=FQ.map(f=>'<details><summary>'+esc(f[0])+'</summary><p>'+esc(f[1])+'</p></details>').join('');
+
+/* menú: resalta la sección visible */
+const links=[...document.querySelectorAll('#menu a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const a=links.find(x=>x.classList.contains('on'));if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'})}})},{rootMargin:'-30% 0px -60% 0px'});secs.forEach(s=>s&&io.observe(s))}
+})();
+</script>
+</body>
+</html>
