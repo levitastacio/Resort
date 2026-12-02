@@ -6,6 +6,11 @@
   directory = "netlify/functions"
 
 [[redirects]]
+  from = "/guia"
+  to = "/guia.html"
+  status = 200
+
+[[redirects]]
   from = "/"
   to = "/Los-12-Apostofres.html"
   status = 200

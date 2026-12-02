@@ -30,3 +30,6 @@ Rama de trabajo personal de **Levit**. Copia inicial de `main` (Los 12 Apóstole
 - `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`: instalación y modo sin internet.
 - `netlify.toml`: publica la app como página principal.
 - `PLAN.md`: plan completo.
+
+## Guía interactiva
+- `guia.html` (en Netlify: `/guia`): guía para los usuarios con pasos de instalación por teléfono, programa por día, votación y ruleta de ejemplo, Feed, calculadora de puntos, reglamento, un juego y preguntas frecuentes. La app la enlaza desde Hoy.
