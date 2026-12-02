@@ -1685,7 +1685,7 @@ document.addEventListener('change',async e=>{
   else if(t.id==='iv-tpl'){if(t.value){$('#iv-text').value=t.value}}
   else if(t.id==='pf-file'&&t.files&&t.files[0]){await setProfilePhoto(t.files[0]);t.value=''}
   else if(t.id==='cam-file'&&t.files&&t.files[0]){const bm=await fileToBitmap(t.files[0]);await camTake(bm)}
-  else if(t.id==='sh-toggle'){state.shared=t.checked;lsSet('apostofres-shared',t.checked?'1':'0');if(t.checked){lsSet('apostofres-me','');state.me=null}renderMe();renderFlags();renderAllViews();toast(t.checked?'Teléfono compartido: preguntaré quién eres en cada acción':'Modo normal: este teléfono es tuyo');if(Cloud.on&&t.checked){try{const r=await Cloud.sb.rpc('modo_compartido',{activo:true});if(r.error)toast('Para que el teléfono compartido guarde por cada persona, Saul tiene que habilitarlo en Supabase')}catch(err){}}}
+  else if(t.id==='sh-toggle'){state.shared=t.checked;lsSet('apostofres-shared',t.checked?'1':'0');if(t.checked){lsSet('apostofres-me','');state.me=null}renderMe();renderFlags();renderAllViews();toast(t.checked?'Teléfono compartido: preguntaré quién eres en cada acción':'Modo normal: este teléfono es tuyo');if(Cloud.on){try{const r=await Cloud.sb.rpc('modo_compartido',{activo:!!t.checked});if(r.error)toast('No se pudo cambiar el modo compartido en el servidor')}catch(err){}}}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')Sheet.close()});
 window.addEventListener('online',renderNet);window.addEventListener('offline',renderNet);
@@ -1822,6 +1822,7 @@ async function cloudBoot(){
 }
 async function cloudStart(){
   await cloudPull().catch(()=>{});
+  try{Cloud.sb.rpc('modo_compartido',{activo:!!state.shared})}catch(e){} // el servidor siempre queda igual que este teléfono
   cloudSubscribe();flush();refreshConteos();
   setInterval(()=>{if(document.visibilityState==='visible')refreshConteos()},8000);
   window.addEventListener('online',()=>{flush();cloudPull().catch(()=>{});renderFlags();renderNet()});
