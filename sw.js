@@ -1,7 +1,7 @@
 /* Service worker: la app abre sin internet después de la primera visita.
    Páginas: primero la red, y si no hay, lo guardado. Lo demás: lo guardado primero. */
-const V = 'apostofres-v4';
-const SHELL = ['./', 'Los-12-Apostofres.html', 'guia.html', 'video.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const V = 'apostofres-v5';
+const SHELL = ['./', 'Los-12-Apostofres.html', 'guia.html', 'video.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
 });
