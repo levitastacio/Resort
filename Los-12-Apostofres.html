@@ -574,6 +574,7 @@ input[type=text],input[type=time],select,textarea{min-height:52px;font-size:16px
 .people{gap:10px}
 .person{min-height:60px}
 .imp-pl .chip{min-height:44px}
+.avbtn{background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:50%;min-width:0;min-height:0}
 .cero{background:var(--surface);box-shadow:var(--shadow);font-size:14px}
 .cero i{color:var(--bad)}
 .ptable{padding-block:4px}
@@ -878,7 +879,7 @@ input[type=text],input[type=time],select,textarea{min-height:52px;font-size:16px
   <div class="grab" aria-hidden="true"></div><h2 id="t-imp">Nueva ronda de Impostor</h2>
   <div class="stack">
     <label class="fl">Categoría<select id="imp-cat"></select></label>
-    <div class="fl">Quiénes juegan<div class="chips" id="imp-players"></div></div>
+    <div class="fl">Quiénes juegan<span class="small muted">Toca para quitar a quien no esté ahora mismo.</span><div class="chips" id="imp-players"></div></div>
     <div class="fs-foot"><button class="btn" data-act="imp-reveal">Revelar impostor</button><button class="btn primary main grow" data-act="imp-new">Repartir palabras</button></div>
   </div>
 </div></div>
@@ -1352,7 +1353,8 @@ function renderImpostor(){
     const imp=r.imp===state.me;
     card='<button class="secret '+(imp?'imp':'word')+'" data-act="imp-peek"><span class="k">'+(imp?'Shhh…':'Tu palabra')+'</span><span class="w">'+(imp?'Eres el impostor':esc(r.word))+'</span><span class="small">'+(imp?'Categoría: '+esc(r.cat)+'. Disimula.':'No la digas, da pistas')+'</span></button>';
   }
-  const pl='<div class="row" style="margin-top:10px"><span class="small muted">Juegan '+(r.players||[]).length+':</span><span class="avs">'+(r.players||[]).map(id=>av(id,'sm')).join('')+'</span></div>';
+  const canRm=!!state.me&&(state.me===r.by||isAdmin());
+  const pl='<div class="row" style="margin-top:10px"><span class="small muted">Juegan '+(r.players||[]).length+':</span><span class="avs">'+(r.players||[]).map(id=>canRm?'<button class="avbtn" data-act="imp-rm" data-id="'+id+'" aria-label="Quitar a '+esc(nm(id))+' de la ronda">'+av(id,'sm')+'</button>':av(id,'sm')).join('')+'</span></div>'+(canRm&&!r.revealed?'<p class="small muted" style="margin:4px 0 0">¿Alguien no está? Toca su foto para quitarlo de la ronda.</p>':'');
   box.innerHTML=head+card+pl;
 }
 async function newRound(){
@@ -1447,6 +1449,11 @@ document.addEventListener('click',async e=>{
     case 'reto-del':{const it=state.retos.find(x=>x.id===el.dataset.id);const ok=await w(()=>S.del('retoslog/'+el.dataset.id));if(ok&&it){const {id:_i,...rest}=it;toast('Reto borrado',()=>w(()=>S.set('retoslog/'+_i,rest)))}break}
     case 'multa-del':{const it=state.multas.find(x=>x.id===el.dataset.id);const ok=await w(()=>S.del('multas/'+el.dataset.id));if(ok&&it){const {id:_i,...rest}=it;toast('Multa quitada',()=>w(()=>S.set('multas/'+_i,rest)))}break}
     case 'penitencia':await loadPreset('Penitencias','Penitencia para '+nm(el.dataset.who));setTab('ruleta');break;
+    case 'imp-rm':{const r=state.ronda,id=el.dataset.id;if(!r||!(r.players||[]).includes(id))return;
+      if(r.imp===id)return toast(nm(id)+' es el impostor de esta ronda. Haz una nueva ronda sin esa persona');
+      const left=r.players.filter(x=>x!==id);if(left.length<3)return toast('Hacen falta por lo menos 3 jugadores');
+      if(!await ask('¿Quitar a '+nm(id)+' de esta ronda?','Sí, quitar'))return;
+      await w(()=>S.update('impostor/ronda',{players:left,first:r.first===id?pick(left):r.first}),nm(id)+' ya no juega esta ronda');break}
     case 'imp-tog':{const id=el.dataset.id;if(impSel.has(id))impSel.delete(id);else impSel.add(id);renderImpostor();break}
     case 'imp-new':newRound();break;
     case 'imp-reveal':{if(!state.ronda)return toast('No hay ronda activa');if(!await ask('¿Revelar al impostor?','Sí, revelar'))return;await w(()=>S.update('impostor/ronda',{revealed:true}));closeFs('sh-imp');break}
