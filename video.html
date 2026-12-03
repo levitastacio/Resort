@@ -720,12 +720,12 @@ $$('[data-logo]').forEach(el=>{el.innerHTML=logo(el.dataset.logo)});
   for(let i=0;i<46;i++)h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cols[i%5]+';--t:'+(2.6+Math.random()*2.4).toFixed(2)+'s;--d:'+(Math.random()*2.5).toFixed(2)+'s;--x:'+(Math.random()*120-60).toFixed(0)+'px"></i>';c.innerHTML=h})();
 
 /* ---------- Días que faltan ---------- */
-const DAYS=Math.round((new Date(2026,11,18)-new Date().setHours(0,0,0,0))/864e5);
-if(DAYS>0){$('#cdn').textContent=DAYS;$('#cdt').textContent=(DAYS===1?'día':'días')+' para el resort'}else{$('#cdn').textContent='¡Ya!';$('#cdt').textContent='estamos en Puerto Plata'}
+const _q=new URLSearchParams(location.search);const _hoy=/^\d{4}-\d{2}-\d{2}$/.test(_q.get('hoy')||'')?new Date(_q.get('hoy')+'T12:00:00'):new Date();
+const DAYS=Math.round((new Date(2026,11,18)-new Date(_hoy).setHours(0,0,0,0))/864e5);
 const fewWords=n=>['cero','un','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte'][n]||String(n);
 
 /* ---------- Guion: duración, texto, efectos ---------- */
-const SC=[
+const ALL=[
  {n:'Apertura',d:7,say:DAYS>0?'¡Los 12 Apostofres! Faltan '+fewWords(DAYS)+(DAYS===1?' día':' días')+' para Puerto Plata.':'¡Los 12 Apostofres! ¡Ya estamos en Puerto Plata!',cues:[[0,'whoosh']].concat([...Array(12)].map((_,i)=>[.5+i*.07,'pop'])).concat([[1.45,'thump'],[2.1,'sparkle'],[3.4,'ding']])},
  {n:'Puerto Plata',d:7,say:'Tres días de piscina, playa, juegos y chercha. Y una app para no perderte nada.',cues:[[0,'whoosh'],[.5,'sparkle'],[2.2,'stamp'],[2.6,'stamp'],[3,'stamp']]},
  {n:'Entrar',d:9,say:'Cada uno tiene su enlace personal. Lo tocas, y la app ya sabe quién eres.',cues:[[0,'whoosh'],[.4,'pop'],[1.5,'tap'],[2.5,'ding'],[3.4,'pop'],[3.9,'pop'],[4.4,'pop']]},
@@ -741,8 +741,41 @@ const SC=[
  {n:'Sin internet',d:7,say:'¿Sin señal? Tranquilo. Todo se guarda, y se sube solo.',cues:[[0,'whoosh'],[.4,'buzz'],[1,'pop'],[1.4,'pop'],[1.8,'pop'],[4.1,'ding'],[4.3,'coin'],[4.6,'coin'],[4.9,'coin']]},
  {n:'Cierre',d:9,say:'¡Nos vemos en Puerto Plata! Entra a la guía, y pruébalo todo. ¡Uh, uh!',cues:[[0,'whoosh'],[.3,'tada'],[1.8,'stamp'],[3.2,'pop'],[3.5,'pop']]}
 ];
+/* ---------- Un video distinto cada día: cuenta regresiva y días del viaje ---------- */
+const W=n=>fewWords(n)+(n===1?' día':' días');
+const PLAN={
+ 15:{k:[2],s:{2:'Hoy toca lo primero: tu enlace personal. Guárdalo, que con él la app sabe quién eres.'}},
+ 14:{k:[3],s:{3:'Agrega la app a tu pantalla de inicio y activa los avisos, para que no se te escape nada.'}},
+ 13:{k:[4],s:{4:'Así se ve Hoy: qué toca ahora, qué viene después, y un toque para marcar que participaste.'}},
+ 12:{k:[5],s:{5:'Los puntos: participar suma, pasar resta, y los retos dan diez. Ya piensa en el ranking.'}},
+ 11:{k:[6],s:{6:'Todo se vota. La mayoría manda, y si quieres, el voto es secreto. Ve pensando qué proponer.'}},
+ 10:{k:[7],s:{7:'Si no se puede votar, decide la ruleta. Van a ver lo bien que se usa.'}},
+ 9:{k:[8],s:{8:'El Feed: fotos del momento, historias de dos horas, me gusta y comentarios. Todo con la cámara.'}},
+ 8:{k:[9],s:{9:'Invita a los demás: voy a estar en el buffet. Y a todos les llega el aviso.'}},
+ 7:{k:[10],s:{10:'Retos e Impostor. Cumple el reto, o paga con puntos. Y en el Impostor, disimula.'}},
+ 6:{k:[11],s:{11:'Repasen el reglamento y los cinco ceros. Aquí vinimos a disfrutar.'}},
+ 5:{k:[12],s:{12:'¿Sin señal en el resort? Tranquilo. Todo se guarda en tu teléfono y se sube solo.'}},
+ 4:{k:[4,5],s:{4:'Repaso rápido. Así luce Hoy, con lo que toca ahora.',5:'Y así se ganan los puntos. Participar suma, pasar resta.'}},
+ 3:{k:[8,9],s:{8:'Prepara la cámara. En el Feed vas a subir fotos e historias.',9:'Y con una invitación, avisas a todos dónde estás.'}},
+ 2:{k:[6,10],s:{6:'Se vota todo, y la mayoría manda.',10:'Y no se olviden de los retos. Cumplir da diez puntos.'}},
+ 1:{k:[11,12],s:{11:'Mañana empieza todo. Repasen los cinco ceros.',12:'Y si no hay señal, todo se guarda y se sube solo.'},close:'¡Mañana nos vemos en Puerto Plata! ¡Uh, uh!',bye:'¡Mañana en<br>Puerto Plata!'}
+};
+const TRIP={
+ 0:{open:'¡Hoy es viernes dieciocho! ¡Llegamos a Puerto Plata!',cdn:'¡Hoy!',cdt:'llegamos a Puerto Plata',k:[4,11],s:{4:'Esto es Hoy: lo que toca, y a marcar que participaste.',11:'Y recuerden los cinco ceros. Aquí vinimos a disfrutar.'},close:'¡A disfrutar! ¡Uh, uh!',bye:'¡A disfrutar<br>el viernes!'},
+ '-1':{open:'Sábado diecinueve, el día grande de Puerto Plata.',cdn:'Día 2',cdt:'de Puerto Plata',k:[4,8,10],s:{4:'Mira Hoy para saber qué toca ahora.',8:'Sube fotos e historias, y dale me gusta a los demás.',10:'Y que no se te escape un reto. Cumplir da diez puntos.'},close:'¡Que sea un gran sábado! ¡Uh, uh!',bye:'¡Qué viva el<br>sábado!'},
+ '-2':{open:'Domingo veinte, el último día. ¡Aprovéchalo!',cdn:'Día 3',cdt:'¡el último!',k:[8,5],s:{8:'Sube tus últimas fotos. Después, en el álbum, todo se puede descargar.',5:'Y mira el ranking: ¿quién se lleva el título de leyenda del resort?'},close:'Gracias por estos días. ¡Hasta la próxima, Apostofres!',bye:'¡Gracias,<br>Apostofres!'}
+};
+const DAYCFG=DAYS>=1?PLAN[Math.min(DAYS,15)]:TRIP[String(Math.max(-2,DAYS))];
+const SC=[ALL[0],...DAYCFG.k.map(k=>ALL[k]),ALL[13]].map(sc=>Object.assign({},sc));
+SC.forEach(sc=>{sc.k=ALL.findIndex(a=>a.d===sc.d&&a.say===sc.say)});
+SC[0].say=DAYS>=1?'¡Los 12 Apostofres! Faltan '+W(DAYS)+' para Puerto Plata.':DAYCFG.open;
+SC.forEach(sc=>{if(DAYCFG.s&&DAYCFG.s[sc.k])sc.say=DAYCFG.s[sc.k]});
+SC[SC.length-1].say=DAYCFG.close||'¡Nos vemos en Puerto Plata! Entra a la guía, y pruébalo todo. ¡Uh, uh!';
+if(DAYS>=1){$('#cdn').textContent=DAYS;$('#cdt').textContent=(DAYS===1?'día':'días')+' para el resort'}else{$('#cdn').textContent=DAYCFG.cdn;$('#cdt').textContent=DAYCFG.cdt}
+{const b=$('.s14 .bye')||$('.bye');if(b&&DAYCFG.bye)b.innerHTML=DAYCFG.bye}
 let acc=0;SC.forEach(s=>{s.t0=acc;acc+=s.d});const TOTAL=acc;
-const scenes=$$('.scene');
+const allScenes=$$('.scene');const scenes=SC.map(s=>allScenes[s.k]);
+{const nt=$('p.note');if(nt)nt.textContent='Sube el volumen. Dura unos '+Math.round(TOTAL)+' segundos.';$('#bar').setAttribute('aria-valuemax',SC.length)}
 
 /* ---------- Audio: música caribeña y efectos con Web Audio ---------- */
 let AC=null,master,musG,sfxG,musOn=true,voiceOn=true,ccOn=true;
@@ -820,15 +853,15 @@ function enter(i,fromSeek){
   if(prev&&cur!==i){prev.classList.remove('on');prev.classList.add('out');setTimeout(()=>prev.classList.remove('out'),600)}
   cur=i;restart(scenes[i]);prevLocal=-0.001;
   $('#subt').textContent=SC[i].say;say(SC[i].say);
-  if(i===8){const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+  if(SC[i].k===8){const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
   $('#bar').setAttribute('aria-valuenow',i+1);
 }
 function updateScene(i,lt){
-  if(i===5){const p=Math.min(1,Math.max(0,(lt-1.6)/2.4));$('#ptsn').textContent=Math.round((1-Math.pow(1-p,3))*21)}
-  if(i===8){const p=Math.min(1,Math.max(0,(lt-3)/3));$('#likesn').textContent=Math.round(p*11)}
-  if(i===9){const n=lt<4.6?1:Math.min(6,1+Math.floor((lt-4.6)/.6)+1);$('#vann').textContent=n;
+  if(SC[i].k===5){const p=Math.min(1,Math.max(0,(lt-1.6)/2.4));$('#ptsn').textContent=Math.round((1-Math.pow(1-p,3))*21)}
+  if(SC[i].k===8){const p=Math.min(1,Math.max(0,(lt-3)/3));$('#likesn').textContent=Math.round(p*11)}
+  if(SC[i].k===9){const n=lt<4.6?1:Math.min(6,1+Math.floor((lt-4.6)/.6)+1);$('#vann').textContent=n;
     const who=['Le','Sa','Ye','Ra','Ke','Tr'].slice(0,n);const box=$('#vanav');if(box.childElementCount!==n)box.innerHTML=who.map(x=>'<span class="av">'+x+'</span>').join('')}
-  if(i===12){const b=$('#bn13');b.textContent=lt<4.1?'Sin conexión · 3 cambios por subir':'Todo al día'}
+  if(SC[i].k===12){const b=$('#bn13');b.textContent=lt<4.1?'Sin conexión · 3 cambios por subir':'Todo al día'}
 }
 function cues(i,a,b){for(const [ct,name] of SC[i].cues){if(ct>a&&ct<=b)sfx(name)}}
 function fmt(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
