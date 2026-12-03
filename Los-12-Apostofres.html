@@ -633,7 +633,8 @@ input[type=text],input[type=time],select,textarea{min-height:52px;font-size:16px
 /* ---------- recorrido ---------- */
 .tour{position:fixed;inset:0;z-index:100;background:rgba(10,12,16,.62)}
 /* Cuenta regresiva: la app se abre el 18 a las 12:00 a. m. */
-.lock{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 20px;text-align:center}
+.lock{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:18px;padding:40px 20px 48px;text-align:center;overflow-y:auto}.lock>:first-child{margin-top:auto}.lock>:last-child{margin-bottom:auto}
+.lkprog{width:100%;max-width:420px;text-align:left}.lkprog h2{font-size:18px;margin:18px 0 6px}.lkprog .it{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:8px;font-size:15px}.lkprog .it time{font-weight:800;color:var(--accent);min-width:74px;font-size:13px}.lkprog .it.lk{color:var(--muted);background:var(--surface2);border-style:dashed}.lkprog .cnt{color:var(--muted);font-size:13px;margin:0 0 4px}
 .lock[hidden]{display:none}
 .lock h1{font-size:28px;line-height:1.15;margin:0}
 .lock p{color:var(--muted);margin:0;max-width:320px}
@@ -2472,14 +2473,27 @@ document.addEventListener('change',e=>{
 
 /* ---------- Candado de lanzamiento (solo Levit y Saul entran antes) ---------- */
 const LAUNCH=Date.parse('2026-12-18T00:00:00-04:00');
+/* El horario se va destapando: cada día se desbloquean más actividades; el viernes todo. */
+let lkKey='';
+function lockProg(){
+  const box=$('#lkprog');if(!box)return;
+  const dl=Math.max(0,Math.min(16,Math.ceil((LAUNCH-Date.now())/864e5)));
+  if(lkKey===String(dl))return;lkKey=String(dl);
+  const all=[];VIAJE.forEach(d=>(PROGRAMA[d]||[]).forEach(x=>all.push([d,x[0],x[1]])));
+  const open=Math.ceil(all.length*(16-dl)/16);
+  let h='<p class="cnt">'+open+' de '+all.length+' actividades desbloqueadas. Cada día se destapan más.</p>',last='',i=0;
+  all.forEach(a=>{if(a[0]!==last){last=a[0];h+='<h2>'+esc(dayLabel(a[0]).replace(/^(Hoy|Mañana|Ayer) · /,''))+'</h2>'}
+    const on=i++<open;h+=on?'<div class="it"><time>'+esc(fmtT(a[1]))+'</time><span>'+esc(a[2])+'</span></div>':'<div class="it lk"><time>🔒</time><span>Sorpresa</span></div>'});
+  box.innerHTML=h;
+}
 function lockTick(){
   const early=Date.now()<LAUNCH&&state.me&&state.me!=='levit'&&state.me!=='saul';
   let el=$('#lock');
   if(!early){if(el)el.hidden=true;return}
   if(!el){el=document.createElement('div');el.id='lock';el.className='lock';el.setAttribute('role','timer');
-    el.innerHTML='<h1>Los 12 Apostofres</h1><p>Esta app se abre el viernes 18 de diciembre a las 12:00 a. m. Aquí abajo ves cuánto falta.</p><div class="cd"><div><b id="lk-d">0</b><span>días</span></div><div><b id="lk-h">0</b><span>horas</span></div><div><b id="lk-m">0</b><span>min</span></div><div><b id="lk-s">0</b><span>seg</span></div></div><a class="btn lockbtn" href="guia.html">Ver la guía y el horario</a>';
+    el.innerHTML='<h1>Los 12 Apostofres</h1><p>Esta app se abre el viernes 18 de diciembre a las 12:00 a. m. Aquí abajo ves cuánto falta.</p><div class="cd"><div><b id="lk-d">0</b><span>días</span></div><div><b id="lk-h">0</b><span>horas</span></div><div><b id="lk-m">0</b><span>min</span></div><div><b id="lk-s">0</b><span>seg</span></div></div><a class="btn lockbtn" href="guia.html">Ver la guía</a><div class="lkprog" id="lkprog"></div>';
     document.body.appendChild(el)}
-  el.hidden=false;const r=Math.max(0,LAUNCH-Date.now()),sec=Math.floor(r/1000);
+  el.hidden=false;lockProg();const r=Math.max(0,LAUNCH-Date.now()),sec=Math.floor(r/1000);
   $('#lk-d').textContent=Math.floor(sec/86400);$('#lk-h').textContent=Math.floor(sec%86400/3600);$('#lk-m').textContent=Math.floor(sec%3600/60);$('#lk-s').textContent=sec%60;
   if(r===0)el.hidden=true;
 }
