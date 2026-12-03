@@ -645,6 +645,8 @@ html.prelock body>*:not(#lock):not(script){visibility:hidden!important}
 .lock .cd div{background:var(--surface);border:1px solid var(--line);border-radius:20px;min-width:68px;padding:14px 6px;box-shadow:0 6px 18px rgba(0,71,153,.08)}
 .lock .cd b{display:block;font-size:34px;font-weight:800;color:var(--accent);line-height:1}
 .lockbtn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:800;text-decoration:none;box-shadow:0 10px 22px rgba(0,71,153,.3)}
+.schc{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.schc time{font-weight:800;color:var(--accent);min-width:78px;font-size:13px}.schc.now{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.stat{background:var(--surface2);border-radius:14px;padding:10px 4px;text-align:center}.stat b{display:block;font-size:22px;color:var(--accent)}.stat span{font-size:11px;color:var(--muted)}
 .lock .cd span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .tour[hidden]{display:none}
 .tour .hole{position:absolute;border-radius:20px;box-shadow:0 0 0 9999px rgba(10,12,16,.62);pointer-events:none;transition:all .3s var(--ease)}
@@ -897,6 +899,8 @@ html.prelock body>*:not(#lock):not(script){visibility:hidden!important}
     </div>
     <div id="yo-menu" class="yo-menu">
       <button class="mrow" data-act="rank-open"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>Mi puntaje y el ranking</span><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button class="mrow" data-act="sched-open"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span><b>Horario del viaje</b><small>Los tres días, con lo que toca ahora</small></span></button>
+      <button class="mrow" data-act="recap-open"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span><b>Resumen del viaje</b><small>Ranking, fotos y cifras</small></span></button>
       <button class="mrow" data-fa="pf-pick"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/></svg><span>Cambiar mi foto</span><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="mrow" data-act="goreg"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8.5 9.5 2 2 4-4.5M8.5 16.5h7"/></svg><span>Reglamento</span><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <a class="mrow" href="guia.html" target="_blank" rel="noopener"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Guía de la app</span><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
@@ -1026,6 +1030,10 @@ const CATS={
   'Comida dominicana':['Mangú','Sancocho','Tostones','Chicharrón','Habichuelas con dulce','Yaniqueque','Chimi','Mofongo','Moro','Pica pollo','Quipe','Morir soñando'],
   'La Biblia':['Arca de Noé','Goliat','Maná','Zarza ardiente','Jonás y la ballena','Mar Rojo','Torre de Babel','Bodas de Caná','Hijo pródigo','Panes y peces','Muros de Jericó','Sansón'],
   'La iglesia':['Ofrenda','Coro','Ujier','Retiro','Campamento','Vigilia','Púlpito','Alabanza','Bautismo','Santa Cena','Ayuno','Célula'],
+  'Películas y series':['Titanic','Shrek','Toy Story','Frozen','El Rey León','Harry Potter','Avengers','Moana','Coco','Jurassic Park','Los Increíbles','Rápidos y Furiosos'],
+  'Animales':['Delfín','Tortuga','Pelícano','Cangrejo','Perico','Iguana','Flamenco','Tiburón','Pulpo','Gallo','Mono','Cocodrilo'],
+  'Comida y bebida':['Pizza','Hamburguesa','Sushi','Tacos','Helado','Piña colada','Batida','Ensalada','Café','Pan con queso','Pasta','Parrillada'],
+  'Cosas del viaje':['Maleta','Chancletas','Gafas de sol','Cargador','Pasaporte','Autobús','Habitación','Llave de la habitación','Cámara','Toalla de playa','Almohada','Aire acondicionado'],
   'Lugares de RD':['Jarabacoa','Samaná','Punta Cana','La Vega','Constanza','Bávaro','Puerto Plata','Santo Domingo','Las Terrenas','Pedernales','Bahía de las Águilas','Montaña Redonda']
 };
 
@@ -2002,7 +2010,7 @@ async function cloudLogin(){
 function gate(){
   return new Promise(res=>{
     const g=$('#gate');g.hidden=false;gateLogo();const dt=g.querySelector('details');if(dt)dt.open=true;const sel=g.querySelector('select');
-    sel.innerHTML=PEOPLE.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
+    sel.innerHTML=PEOPLE.filter(p=>Date.now()>=Date.parse('2026-12-18T00:00:00-04:00')||(p.id!=='levit'&&p.id!=='saul')).map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
     g.querySelector('form').onsubmit=async e=>{
       e.preventDefault();const err=g.querySelector('.err');err.textContent='';
       const r=await Cloud.sb.rpc('entrar',{codigo_grupo:g.querySelector('input').value.trim(),persona_pedida:sel.value});
@@ -2456,6 +2464,9 @@ document.addEventListener('click',async e=>{
     case 'toggle-past':showPast=!showPast;renderHoy();break;
     case 'undo':{const f=toastUndo;toastUndo=null;$('#toast').hidden=true;if(f)f();break}
     case 'rank-open':closePicker();openRank();break;
+    case 'sched-open':closePicker();openSched();break;
+    case 'sched-day':openSched(el.dataset.d);break;
+    case 'recap-open':closePicker();openRecap();break;
     case 'rank-share':shareRank();break;
     case 'fz':{prefs.fz=Math.min(2,Math.max(0,(prefs.fz||0)+Number(el.dataset.d)));savePrefs();break}
     case 'tour':closePicker();setTimeout(startTour,250);break;
@@ -2482,6 +2493,25 @@ document.addEventListener('change',e=>{
   else if(t.id==='pr-sec'){$('#pr-vis').value=t.checked?'secreta':'visible';$('#pr-vis-t').textContent=t.checked?'Solo se ven los conteos':'Todos ven quién votó por qué'}
 });
 
+
+
+/* ---------- Horario del viaje (tarjetas por día) y resumen ---------- */
+function openSched(d){
+  const t=today();d=d||(VIAJE.includes(t)?t:VIAJE[0]);
+  const items=state.agenda.filter(a=>a.day===d).concat(progFor(d)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  let cur=null;if(d===t){const n=nowHM();for(const it of items){if((it.time||'')<=n)cur=it;else break}}
+  const tabs='<div class="seg" style="margin:6px 0 12px">'+VIAJE.map(x=>'<button data-act="sched-day" data-d="'+x+'" aria-pressed="'+(x===d)+'">'+esc(parseDay(x).toLocaleDateString('es-DO',{weekday:'short',day:'numeric'}))+'</button>').join('')+'</div>';
+  const cards=items.map(it=>{const on=cur&&cur.id===it.id;return '<div class="schc'+(on?' now':'')+'"><time>'+esc(fmtT(it.time))+'</time><div><b>'+esc(it.title)+'</b>'+(it.place?'<div class="small muted">'+esc(it.place)+'</div>':'')+(on?'<span class="small" style="color:var(--accent);font-weight:800">Ahora</span>':'')+'</div></div>'}).join('');
+  Sheet.open('<div class="grab" aria-hidden="true"></div><h2 style="font-size:22px;margin:4px 0 0">Horario del viaje</h2><p class="muted small" style="margin:2px 0 0">'+esc(dayLabel(d).replace(/^(Hoy|Mañana|Ayer) · /,''))+'</p>'+tabs+'<div class="stack" style="gap:8px">'+cards+'</div><button class="btn grow" style="margin-top:14px;width:100%" data-fa="sheet-close">Cerrar</button>');
+}
+function openRecap(){
+  const l=rankList().slice(0,3),mx=Math.max(1,...l.map(x=>Math.abs(x.v)));
+  const ph=state.posts.filter(x=>x.kind!=='story'),st=state.posts.filter(x=>x.kind==='story');
+  const top=ph.map(x=>({x,n:likesOf(x.id).length})).sort((a,b)=>b.n-a.n)[0];
+  const stat=(n,t)=>'<div class="stat"><b>'+n+'</b><span>'+t+'</span></div>';
+  Sheet.open('<div class="grab" aria-hidden="true"></div><h2 style="font-size:22px;margin:4px 0 8px">Resumen del viaje</h2><h3 class="yo-h" style="margin:0 0 6px">Podio</h3><ul class="plain rank">'+l.map(x=>rankLi(x,mx)).join('')+'</ul><div class="stats">'+stat(ph.length,'fotos')+stat(st.length,'historias')+stat(state.likes.length,'me gusta')+stat(state.props.length,'votaciones')+'</div>'+(top&&top.n?'<p class="muted small">Foto más querida: la de <b>'+esc(nm(top.x.who))+'</b> con '+top.n+' me gusta.</p>':'')+'<div class="row" style="margin-top:12px"><button class="btn primary grow" data-act="rank-share">Compartir ranking</button><button class="btn grow" data-fa="sheet-close">Cerrar</button></div>');
+}
+
 /* ---------- Candado de lanzamiento (solo Levit y Saul entran antes) ---------- */
 const LAUNCH=Date.parse('2026-12-18T00:00:00-04:00');
 /* El horario se va destapando: cada día se desbloquean más actividades; el viernes todo. */
@@ -2501,7 +2531,7 @@ function lockTick(){
   const open=!$('#picker').hidden||!$('#gate').hidden;
   const early=Date.now()<LAUNCH&&(state.me?(state.me!=='levit'&&state.me!=='saul'):!open);
   let el=$('#lock');
-  if(!early){document.documentElement.classList.remove('prelock');if(el)el.hidden=true;return}
+  if(!early){document.documentElement.classList.remove('prelock');if(el&&!el.hidden){el.hidden=true;if(Date.now()>=LAUNCH&&state.me){try{renderAllViews();confetti()}catch(e){}toast('¡Ya está abierta! Bienvenidos a Puerto Plata')}}else if(el)el.hidden=true;return}
   if(!el){el=document.createElement('div');el.id='lock';el.className='lock';el.setAttribute('role','timer');
     el.innerHTML='<h1>Los 12 Apostofres</h1><p>Esta app se abre el viernes 18 de diciembre a las 12:00 a. m. Aquí abajo ves cuánto falta.</p><div class="cd"><div><b id="lk-d">0</b><span>días</span></div><div><b id="lk-h">0</b><span>horas</span></div><div><b id="lk-m">0</b><span>min</span></div><div><b id="lk-s">0</b><span>seg</span></div></div><a class="btn lockbtn" href="guia.html">Ver la guía</a><button class="lnk2" id="lk-who" type="button">Elegir quién soy</button><div class="lkprog" id="lkprog"></div>';
     document.body.appendChild(el)}
