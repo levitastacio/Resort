@@ -7,6 +7,7 @@
 <meta name="color-scheme" content="light">
 <title>Guía Los 12 Apostofres</title>
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap">
 <style>
 /* Guía interactiva: mismos colores y tipografía que la app (azul, cyan, sol), solo tema claro. */
@@ -293,7 +294,12 @@ const PROG=[
  [['8:00 a. m.','Desayuno'],['9:00 a. m.','Prédica (se vota si se hace, quién predica y cuánto dura)'],['9:20 a. m.','Piscina y actividades de animación'],['10:00 a. m.','Snack'],['10:30 a. m.','Piscina y juegos acuáticos'],['12:30 p. m.','Almuerzo'],['1:00 p. m.','Descansar un chin en las habitaciones'],['1:30 p. m.','Playa'],['4:00 p. m.','Snack'],['4:30 p. m.','Piscina y chercha'],['7:00 p. m.','Baño y preparación para la noche'],['8:00 p. m.','Cena y juegos de cartas'],['9:00 p. m.','Show y ¡UH, UH!'],['10:30 p. m.','Cartas, jacuzzi y chercha'],['10:30 p. m.','Impostor (se decide por votación o ruleta)'],['12:00 a. m.','Snack de medianoche'],['12:30 a. m.','Segunda jornada de Monopoly']],
  [['8:00 a. m.','Desayuno'],['9:00 a. m.','Sesión grupal de pilates'],['9:30 a. m.','Piscina y última chercha'],['11:00 a. m.','Equipaje y check-out según el horario del hotel'],['12:00 p. m.','Almuerzo'],['1:00 p. m.','Regreso a casa']]
 ];
-function prog(){$('#prog').innerHTML=PROG[Number($('#day').value)].map(x=>'<li><time>'+esc(x[0])+'</time><span>'+esc(x[1])+'</span></li>').join('')}
+/* Antes del 18 a las 12:00 a. m. el horario se va destapando, igual que en la app */
+const LAUNCH=Date.parse('2026-12-18T00:00:00-04:00');
+const DL=Math.max(0,Math.min(16,Math.ceil((LAUNCH-Date.now())/864e5)));
+const NALL=PROG.reduce((a,d)=>a+d.length,0),OPEN=Date.now()>=LAUNCH?NALL:Math.ceil(NALL*(16-DL)/16);
+function prog(){const di=Number($('#day').value);let off=0;for(let i=0;i<di;i++)off+=PROG[i].length;
+ $('#prog').innerHTML=PROG[di].map((x,j)=>off+j<OPEN?'<li><time>'+esc(x[0])+'</time><span>'+esc(x[1])+'</span></li>':'<li style="opacity:.55"><time>🔒</time><span>Sorpresa</span></li>').join('')+(OPEN<NALL?'<li><span class="small muted">'+OPEN+' de '+NALL+' actividades desbloqueadas. Cada día se destapan más; el viernes está todo.</span></li>':'')}
 $('#day').addEventListener('change',prog);prog();
 
 /* demo de votación */
@@ -356,7 +362,7 @@ $('#faq').innerHTML=FQ.map(f=>'<details><summary>'+esc(f[0])+'</summary><p>'+esc
 
 /* menú: resalta la sección visible */
 const links=[...document.querySelectorAll('#menu a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
-if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const a=links.find(x=>x.classList.contains('on'));if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'})}})},{rootMargin:'-30% 0px -60% 0px'});secs.forEach(s=>s&&io.observe(s))}
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const a=links.find(x=>x.classList.contains('on'));const m=$('#menu');if(a&&m)m.scrollTo({left:a.offsetLeft-(m.clientWidth-a.offsetWidth)/2,behavior:'auto'})}})},{rootMargin:'-30% 0px -60% 0px'});secs.forEach(s=>s&&io.observe(s))}
 })();
 </script>
 </body>

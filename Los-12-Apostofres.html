@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Apostofres">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -574,6 +574,7 @@ input[type=text],input[type=time],select,textarea{min-height:52px;font-size:16px
 .people{gap:10px}
 .person{min-height:60px}
 .imp-pl .chip{min-height:44px}
+.avbtn{background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:50%;min-width:0;min-height:0}
 .cero{background:var(--surface);box-shadow:var(--shadow);font-size:14px}
 .cero i{color:var(--bad)}
 .ptable{padding-block:4px}
@@ -636,6 +637,8 @@ input[type=text],input[type=time],select,textarea{min-height:52px;font-size:16px
 .lock{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:18px;padding:40px 20px 48px;text-align:center;overflow-y:auto}.lock>:first-child{margin-top:auto}.lock>:last-child{margin-bottom:auto}
 .lkprog{width:100%;max-width:420px;text-align:left}.lkprog h2{font-size:18px;margin:18px 0 6px}.lkprog .it{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:8px;font-size:15px}.lkprog .it time{font-weight:800;color:var(--accent);min-width:74px;font-size:13px}.lkprog .it.lk{color:var(--muted);background:var(--surface2);border-style:dashed}.lkprog .cnt{color:var(--muted);font-size:13px;margin:0 0 4px}
 .lock[hidden]{display:none}
+#picker:not([hidden]),#gate:not([hidden]){z-index:310}
+.lock .lnk2{background:none;border:0;color:var(--accent);font-weight:700;font-size:15px;text-decoration:underline;cursor:pointer}
 .lock h1{font-size:28px;line-height:1.15;margin:0}
 .lock p{color:var(--muted);margin:0;max-width:320px}
 .lock .cd{display:flex;gap:10px}
@@ -876,7 +879,7 @@ input[type=text],input[type=time],select,textarea{min-height:52px;font-size:16px
   <div class="grab" aria-hidden="true"></div><h2 id="t-imp">Nueva ronda de Impostor</h2>
   <div class="stack">
     <label class="fl">Categoría<select id="imp-cat"></select></label>
-    <div class="fl">Quiénes juegan<div class="chips" id="imp-players"></div></div>
+    <div class="fl">Quiénes juegan<span class="small muted">Toca para quitar a quien no esté ahora mismo.</span><div class="chips" id="imp-players"></div></div>
     <div class="fs-foot"><button class="btn" data-act="imp-reveal">Revelar impostor</button><button class="btn primary main grow" data-act="imp-new">Repartir palabras</button></div>
   </div>
 </div></div>
@@ -1350,7 +1353,8 @@ function renderImpostor(){
     const imp=r.imp===state.me;
     card='<button class="secret '+(imp?'imp':'word')+'" data-act="imp-peek"><span class="k">'+(imp?'Shhh…':'Tu palabra')+'</span><span class="w">'+(imp?'Eres el impostor':esc(r.word))+'</span><span class="small">'+(imp?'Categoría: '+esc(r.cat)+'. Disimula.':'No la digas, da pistas')+'</span></button>';
   }
-  const pl='<div class="row" style="margin-top:10px"><span class="small muted">Juegan '+(r.players||[]).length+':</span><span class="avs">'+(r.players||[]).map(id=>av(id,'sm')).join('')+'</span></div>';
+  const canRm=!!state.me&&(state.me===r.by||isAdmin());
+  const pl='<div class="row" style="margin-top:10px"><span class="small muted">Juegan '+(r.players||[]).length+':</span><span class="avs">'+(r.players||[]).map(id=>canRm?'<button class="avbtn" data-act="imp-rm" data-id="'+id+'" aria-label="Quitar a '+esc(nm(id))+' de la ronda">'+av(id,'sm')+'</button>':av(id,'sm')).join('')+'</span></div>'+(canRm&&!r.revealed?'<p class="small muted" style="margin:4px 0 0">¿Alguien no está? Toca su foto para quitarlo de la ronda.</p>':'');
   box.innerHTML=head+card+pl;
 }
 async function newRound(){
@@ -1445,6 +1449,11 @@ document.addEventListener('click',async e=>{
     case 'reto-del':{const it=state.retos.find(x=>x.id===el.dataset.id);const ok=await w(()=>S.del('retoslog/'+el.dataset.id));if(ok&&it){const {id:_i,...rest}=it;toast('Reto borrado',()=>w(()=>S.set('retoslog/'+_i,rest)))}break}
     case 'multa-del':{const it=state.multas.find(x=>x.id===el.dataset.id);const ok=await w(()=>S.del('multas/'+el.dataset.id));if(ok&&it){const {id:_i,...rest}=it;toast('Multa quitada',()=>w(()=>S.set('multas/'+_i,rest)))}break}
     case 'penitencia':await loadPreset('Penitencias','Penitencia para '+nm(el.dataset.who));setTab('ruleta');break;
+    case 'imp-rm':{const r=state.ronda,id=el.dataset.id;if(!r||!(r.players||[]).includes(id))return;
+      if(r.imp===id)return toast(nm(id)+' es el impostor de esta ronda. Haz una nueva ronda sin esa persona');
+      const left=r.players.filter(x=>x!==id);if(left.length<3)return toast('Hacen falta por lo menos 3 jugadores');
+      if(!await ask('¿Quitar a '+nm(id)+' de esta ronda?','Sí, quitar'))return;
+      await w(()=>S.update('impostor/ronda',{players:left,first:r.first===id?pick(left):r.first}),nm(id)+' ya no juega esta ronda');break}
     case 'imp-tog':{const id=el.dataset.id;if(impSel.has(id))impSel.delete(id);else impSel.add(id);renderImpostor();break}
     case 'imp-new':newRound();break;
     case 'imp-reveal':{if(!state.ronda)return toast('No hay ronda activa');if(!await ask('¿Revelar al impostor?','Sí, revelar'))return;await w(()=>S.update('impostor/ronda',{revealed:true}));closeFs('sh-imp');break}
@@ -2487,13 +2496,14 @@ function lockProg(){
   box.innerHTML=h;
 }
 function lockTick(){
-  const early=Date.now()<LAUNCH&&state.me&&state.me!=='levit'&&state.me!=='saul';
+  const open=!$('#picker').hidden||!$('#gate').hidden;
+  const early=Date.now()<LAUNCH&&(state.me?(state.me!=='levit'&&state.me!=='saul'):!open);
   let el=$('#lock');
   if(!early){if(el)el.hidden=true;return}
   if(!el){el=document.createElement('div');el.id='lock';el.className='lock';el.setAttribute('role','timer');
-    el.innerHTML='<h1>Los 12 Apostofres</h1><p>Esta app se abre el viernes 18 de diciembre a las 12:00 a. m. Aquí abajo ves cuánto falta.</p><div class="cd"><div><b id="lk-d">0</b><span>días</span></div><div><b id="lk-h">0</b><span>horas</span></div><div><b id="lk-m">0</b><span>min</span></div><div><b id="lk-s">0</b><span>seg</span></div></div><a class="btn lockbtn" href="guia.html">Ver la guía</a><div class="lkprog" id="lkprog"></div>';
+    el.innerHTML='<h1>Los 12 Apostofres</h1><p>Esta app se abre el viernes 18 de diciembre a las 12:00 a. m. Aquí abajo ves cuánto falta.</p><div class="cd"><div><b id="lk-d">0</b><span>días</span></div><div><b id="lk-h">0</b><span>horas</span></div><div><b id="lk-m">0</b><span>min</span></div><div><b id="lk-s">0</b><span>seg</span></div></div><a class="btn lockbtn" href="guia.html">Ver la guía</a><button class="lnk2" id="lk-who" type="button">Elegir quién soy</button><div class="lkprog" id="lkprog"></div>';
     document.body.appendChild(el)}
-  el.hidden=false;lockProg();const r=Math.max(0,LAUNCH-Date.now()),sec=Math.floor(r/1000);
+  el.hidden=false;{const w=$('#lk-who');w.hidden=!!state.me;w.onclick=()=>openPicker()}lockProg();const r=Math.max(0,LAUNCH-Date.now()),sec=Math.floor(r/1000);
   $('#lk-d').textContent=Math.floor(sec/86400);$('#lk-h').textContent=Math.floor(sec%86400/3600);$('#lk-m').textContent=Math.floor(sec%3600/60);$('#lk-s').textContent=sec%60;
   if(r===0)el.hidden=true;
 }
