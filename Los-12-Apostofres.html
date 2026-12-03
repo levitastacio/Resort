@@ -636,6 +636,8 @@ input[type=text],input[type=time],select,textarea{min-height:52px;font-size:16px
 .lock{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:18px;padding:40px 20px 48px;text-align:center;overflow-y:auto}.lock>:first-child{margin-top:auto}.lock>:last-child{margin-bottom:auto}
 .lkprog{width:100%;max-width:420px;text-align:left}.lkprog h2{font-size:18px;margin:18px 0 6px}.lkprog .it{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:8px;font-size:15px}.lkprog .it time{font-weight:800;color:var(--accent);min-width:74px;font-size:13px}.lkprog .it.lk{color:var(--muted);background:var(--surface2);border-style:dashed}.lkprog .cnt{color:var(--muted);font-size:13px;margin:0 0 4px}
 .lock[hidden]{display:none}
+#picker:not([hidden]),#gate:not([hidden]){z-index:310}
+.lock .lnk2{background:none;border:0;color:var(--accent);font-weight:700;font-size:15px;text-decoration:underline;cursor:pointer}
 .lock h1{font-size:28px;line-height:1.15;margin:0}
 .lock p{color:var(--muted);margin:0;max-width:320px}
 .lock .cd{display:flex;gap:10px}
@@ -2487,13 +2489,14 @@ function lockProg(){
   box.innerHTML=h;
 }
 function lockTick(){
-  const early=Date.now()<LAUNCH&&state.me&&state.me!=='levit'&&state.me!=='saul';
+  const open=!$('#picker').hidden||!$('#gate').hidden;
+  const early=Date.now()<LAUNCH&&(state.me?(state.me!=='levit'&&state.me!=='saul'):!open);
   let el=$('#lock');
   if(!early){if(el)el.hidden=true;return}
   if(!el){el=document.createElement('div');el.id='lock';el.className='lock';el.setAttribute('role','timer');
-    el.innerHTML='<h1>Los 12 Apostofres</h1><p>Esta app se abre el viernes 18 de diciembre a las 12:00 a. m. Aquí abajo ves cuánto falta.</p><div class="cd"><div><b id="lk-d">0</b><span>días</span></div><div><b id="lk-h">0</b><span>horas</span></div><div><b id="lk-m">0</b><span>min</span></div><div><b id="lk-s">0</b><span>seg</span></div></div><a class="btn lockbtn" href="guia.html">Ver la guía</a><div class="lkprog" id="lkprog"></div>';
+    el.innerHTML='<h1>Los 12 Apostofres</h1><p>Esta app se abre el viernes 18 de diciembre a las 12:00 a. m. Aquí abajo ves cuánto falta.</p><div class="cd"><div><b id="lk-d">0</b><span>días</span></div><div><b id="lk-h">0</b><span>horas</span></div><div><b id="lk-m">0</b><span>min</span></div><div><b id="lk-s">0</b><span>seg</span></div></div><a class="btn lockbtn" href="guia.html">Ver la guía</a><button class="lnk2" id="lk-who" type="button">Elegir quién soy</button><div class="lkprog" id="lkprog"></div>';
     document.body.appendChild(el)}
-  el.hidden=false;lockProg();const r=Math.max(0,LAUNCH-Date.now()),sec=Math.floor(r/1000);
+  el.hidden=false;{const w=$('#lk-who');w.hidden=!!state.me;w.onclick=()=>openPicker()}lockProg();const r=Math.max(0,LAUNCH-Date.now()),sec=Math.floor(r/1000);
   $('#lk-d').textContent=Math.floor(sec/86400);$('#lk-h').textContent=Math.floor(sec%86400/3600);$('#lk-m').textContent=Math.floor(sec%3600/60);$('#lk-s').textContent=sec%60;
   if(r===0)el.hidden=true;
 }
